@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/02/2026 21:14:39
-  entityCount: 2491
+  entityCount: 2492
 maps:
 - 1
 grids:
@@ -59,6 +59,8 @@ entities:
       mapPaused: True
     - type: GridTree
     - type: FTLDestination
+      beaconsOnly: True
+    - type: SyndicateOutpostFtl
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
@@ -14887,4 +14889,14 @@ entities:
     - type: Physics
       angularDamping: 0
       linearDamping: 0
+- proto: FTLPoint
+  entities:
+  - uid: 2706
+    components:
+    - type: MetaData
+      name: Syndicate Outpost Approach
+    - type: Transform
+      anchored: False
+      parent: 1
+      pos: -144,0
 ...

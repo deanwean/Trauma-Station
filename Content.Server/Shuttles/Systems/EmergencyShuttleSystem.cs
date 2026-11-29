@@ -70,6 +70,8 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private TransformSystem _transformSystem = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SyndicateOutpostCoordinatesSystem _outpostCoordinates = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     private const float ShuttleSpawnBuffer = 1f;
@@ -77,6 +79,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     private bool _emergencyShuttleEnabled;
 
     private static readonly ProtoId<TagPrototype> DockTag = "DockEmergency";
+    private static readonly ProtoId<TagPrototype> CentcommDiskTag = "CentcommCoordinatesDisk";
 
     public override void Initialize()
     {
@@ -91,7 +94,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         SubscribeLocalEvent<StationEmergencyShuttleComponent, StationPostInitEvent>(OnStationStartup);
         SubscribeLocalEvent<StationCentcommComponent, ComponentShutdown>(OnCentcommShutdown);
         SubscribeLocalEvent<StationCentcommComponent, MapInitEvent>(OnStationInit);
-        SubscribeLocalEvent<CentcommCoordinatesDiskComponent, MapInitEvent>(OnCentcommDiskInit);
+        SubscribeLocalEvent<ShuttleDestinationCoordinatesComponent, MapInitEvent>(OnCoordinatesDiskInit);
 
         SubscribeLocalEvent<EmergencyShuttleComponent, FTLStartedEvent>(OnEmergencyFTL);
         SubscribeLocalEvent<EmergencyShuttleComponent, FTLCompletedEvent>(OnEmergencyFTLComplete);
@@ -566,9 +569,12 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         _metaData.SetEntityName(map, Loc.GetString("map-name-centcomm"));
         component.Entity = grid;
         var hasDisk = false;
-        var disks = AllEntityQuery<CentcommCoordinatesDiskComponent, ShuttleDestinationCoordinatesComponent>();
-        while (disks.MoveNext(out var disk, out _, out var coordinates))
+        var disks = AllEntityQuery<ShuttleDestinationCoordinatesComponent>();
+        while (disks.MoveNext(out var disk, out var coordinates))
         {
+            if (!IsCentcommDisk(disk))
+                continue;
+
             SetCentcommDiskDestination(disk, coordinates, map);
             hasDisk = true;
         }
@@ -577,10 +583,16 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         Log.Info($"Created centcomm grid {ToPrettyString(grid)} on map {ToPrettyString(map)} for station {ToPrettyString(station)}");
     }
 
-    private void OnCentcommDiskInit(EntityUid disk, CentcommCoordinatesDiskComponent component, MapInitEvent args)
+    private bool IsCentcommDisk(EntityUid disk)
+        => HasComp<CentcommCoordinatesDiskComponent>(disk) || _tags.HasTag(disk, CentcommDiskTag);
+
+    private void OnCoordinatesDiskInit(EntityUid disk, ShuttleDestinationCoordinatesComponent coordinates, MapInitEvent args)
     {
-        if (!TryComp<ShuttleDestinationCoordinatesComponent>(disk, out var coordinates))
+        if (!IsCentcommDisk(disk))
+        {
+            _outpostCoordinates.SetDiscDestination(disk, coordinates);
             return;
+        }
 
         var stations = AllEntityQuery<StationCentcommComponent>();
         while (stations.MoveNext(out var centcomm))
