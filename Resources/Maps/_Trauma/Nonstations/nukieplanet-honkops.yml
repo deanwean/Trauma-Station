@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/02/2026 21:15:52
-  entityCount: 2458
+  entityCount: 2459
 maps:
 - 1
 grids:
@@ -48,14 +48,14 @@ entities:
   - uid: 1
     components:
     - type: MetaData
+      name: Syndicate Clown Outpost
     - type: Transform
     - type: Map
       mapPaused: True
     - type: GridTree
     - type: FTLDestination
-      whitelist:
-        tags:
-        - Syndicate
+      beaconsOnly: True
+    - type: SyndicateOutpostFtl
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
@@ -14315,4 +14315,14 @@ entities:
     - type: Transform
       pos: 31.5,-0.5
       parent: 2
+- proto: FTLPoint
+  entities:
+  - uid: 2459
+    components:
+    - type: MetaData
+      name: Syndicate Clown Outpost Approach
+    - type: Transform
+      anchored: False
+      parent: 1
+      pos: -144,0
 ...

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: Tag
+  id: CentcommCoordinatesDisk
+
+- type: Tag
+  id: SyndicateOutpostCoordinatesDisk
+
+- type: entity
+  parent: CoordinatesDisk
+  id: CoordinatesDiskCentcomm
+  name: CentComm coordinates disc
+  description: A disc that points to Central Command for the current round.
+  components:
+  - type: Tag
+    tags: [CoordinatesDisk, CentcommCoordinatesDisk]
+
+- type: entity
+  parent: CoordinatesDisk
+  id: CoordinatesDiskSyndicateOutpost
+  name: Syndicate Outpost coordinates disc
+  description: A disc that points to the active Syndicate outpost for the current round.
+  components:
+  - type: Tag
+    tags: [CoordinatesDisk, SyndicateOutpostCoordinatesDisk]
