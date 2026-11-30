@@ -216,6 +216,9 @@
   suffix: Full
   parent: BasePowerCell
   components:
+  - type: Tag
+    tags:
+    - HighCapacityPowerCell
   # <Trauma>
   - type: PhysicalComposition
     materialComposition:

@@ -669,6 +669,25 @@
         defaultPrototype: PowerCellMedium
 
 - type: entity
+  id: SMESIndustrialMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: industrial SMES machine board
+  description: A printed circuit board for an industrial SMES.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: power_mod
+  - type: MachineBoard
+    prototype: SMESIndustrialEmpty
+    stackRequirements:
+      Manipulator: 2
+      CableHV: 20
+    tagRequirements:
+      HighCapacityPowerCell:
+        amount: 4
+        defaultPrototype: PowerCellHigh
+
+- type: entity
   id: CellRechargerCircuitboard
   parent: BaseMachineCircuitboard
   name: cell recharger machine board

@@ -70,6 +70,8 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private TransformSystem _transformSystem = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SyndicateOutpostCoordinatesSystem _outpostCoordinates = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     private const float ShuttleSpawnBuffer = 1f;
@@ -77,6 +79,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     private bool _emergencyShuttleEnabled;
 
     private static readonly ProtoId<TagPrototype> DockTag = "DockEmergency";
+    private static readonly ProtoId<TagPrototype> CentcommDiskTag = "CentcommCoordinatesDisk";
 
     public override void Initialize()
     {
@@ -91,6 +94,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         SubscribeLocalEvent<StationEmergencyShuttleComponent, StationPostInitEvent>(OnStationStartup);
         SubscribeLocalEvent<StationCentcommComponent, ComponentShutdown>(OnCentcommShutdown);
         SubscribeLocalEvent<StationCentcommComponent, MapInitEvent>(OnStationInit);
+        SubscribeLocalEvent<ShuttleDestinationCoordinatesComponent, MapInitEvent>(OnCoordinatesDiskInit);
 
         SubscribeLocalEvent<EmergencyShuttleComponent, FTLStartedEvent>(OnEmergencyFTL);
         SubscribeLocalEvent<EmergencyShuttleComponent, FTLCompletedEvent>(OnEmergencyFTLComplete);
@@ -110,7 +114,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         _roundEndCancelToken = null;
     }
 
-    private void OnCentcommShutdown(EntityUid uid, StationCentcommComponent component, ComponentShutdown args)
+    private void OnCentcommShutdown(EntityUid uid, StationCentcommComponent component, ref ComponentShutdown args)
     {
         ClearCentcomm(component);
     }
@@ -564,8 +568,49 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         component.MapEntity = map;
         _metaData.SetEntityName(map, Loc.GetString("map-name-centcomm"));
         component.Entity = grid;
-        _shuttle.TryAddFTLDestination(mapId, true, out _);
+        var hasDisk = false;
+        var disks = AllEntityQuery<ShuttleDestinationCoordinatesComponent>();
+        while (disks.MoveNext(out var disk, out var coordinates))
+        {
+            if (!IsCentcommDisk(disk))
+                continue;
+
+            SetCentcommDiskDestination(disk, coordinates, map);
+            hasDisk = true;
+        }
+
+        _shuttle.TryAddFTLDestination(mapId, enabled: hasDisk, requireDisk: hasDisk, beaconsOnly: false, out _);
         Log.Info($"Created centcomm grid {ToPrettyString(grid)} on map {ToPrettyString(map)} for station {ToPrettyString(station)}");
+    }
+
+    private bool IsCentcommDisk(EntityUid disk)
+        => HasComp<CentcommCoordinatesDiskComponent>(disk) || _tags.HasTag(disk, CentcommDiskTag);
+
+    private void OnCoordinatesDiskInit(EntityUid disk, ShuttleDestinationCoordinatesComponent coordinates, MapInitEvent args)
+    {
+        if (!IsCentcommDisk(disk))
+        {
+            _outpostCoordinates.SetDiscDestination(disk, coordinates);
+            return;
+        }
+
+        var stations = AllEntityQuery<StationCentcommComponent>();
+        while (stations.MoveNext(out var centcomm))
+        {
+            if (centcomm.MapEntity is not { } map || TerminatingOrDeleted(map))
+                continue;
+
+            SetCentcommDiskDestination(disk, coordinates, map);
+            if (!ShuttlesLeft)
+                _shuttle.TryAddFTLDestination(Transform(map).MapID, enabled: true, requireDisk: true, beaconsOnly: false, out _);
+            return;
+        }
+    }
+
+    private void SetCentcommDiskDestination(EntityUid disk, ShuttleDestinationCoordinatesComponent coordinates, EntityUid map)
+    {
+        coordinates.Destination = map;
+        Dirty(disk, coordinates);
     }
 
     public HashSet<EntityUid> GetCentcommMaps()

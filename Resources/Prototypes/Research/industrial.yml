@@ -57,6 +57,7 @@
   - PowerCellHigh
   - TurboItemRechargerCircuitboard
   - SMESAdvancedMachineCircuitboard
+  - SMESIndustrialMachineCircuitboard
   # Goobstation R&D Console rework start
   position: 1,-3
   technologyPrerequisites:

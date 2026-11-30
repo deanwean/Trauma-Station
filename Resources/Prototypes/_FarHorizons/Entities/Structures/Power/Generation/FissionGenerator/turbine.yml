@@ -129,6 +129,21 @@
     guides:
     - NuclearReactor
     - Power
+  - type: StaticPrice
+    price: 5000
+
+- type: entity
+  id: TurbineMirrored
+  parent: Turbine
+  name: mirrored gas turbine
+  description: A large gas turbine with the inlet and outlet on opposite sides from the standard model.
+  components:
+  - type: NuclearMachine
+    inletPos: 1,-1
+    inletRot: 90
+    outletPos: -1,-1
+    outletRot: -90
+    arrowPrototype: TurbineMirroredFlowArrow
 
 - type: entity
   id: TurbineSmall
@@ -161,6 +176,8 @@
     outletPos: -1, -1
     outletRot: 0
     arrowPrototype: TurbineSmallFlowArrow
+  - type: StaticPrice
+    price: 2500
 
 # Arrow to indicate flow
 - type: entity
@@ -182,6 +199,20 @@
   - type: Tag
     tags:
     - HideContextMenu
+
+- type: entity
+  parent: TurbineFlowArrow
+  id: TurbineMirroredFlowArrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: blue_arrow
+      rotation: -90
+      offset: 2, -1
+    - state: blue_arrow
+      rotation: -90
+      offset: -2, -1
 
 - type: entity
   parent: TurbineFlowArrow
