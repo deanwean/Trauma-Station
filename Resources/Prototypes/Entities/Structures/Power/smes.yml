@@ -185,6 +185,44 @@
 
 - type: entity
   parent: SMESAdvanced
+  id: SMESIndustrial
+  suffix: Industrial, 64MJ
+  name: industrial SMES
+  description: A high-capacity superconducting magnetic energy storage unit built for heavy industrial loads.
+  components:
+  - type: Sprite
+    layers:
+    - state: industrialsmes-static
+    - map: [ "enum.SmesVisualLayers.Charge" ]
+      state: smes-og1
+      shader: unshaded
+      visible: false
+    - map: [ "enum.SmesVisualLayers.Input" ]
+      state: smes-oc0
+      shader: unshaded
+    - map: [ "enum.SmesVisualLayers.Output" ]
+      state: smes-op1
+      shader: unshaded
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: advancedsmes-open
+  - type: Machine
+    board: SMESIndustrialMachineCircuitboard
+  - type: Battery
+    maxCharge: 64000000
+    startingCharge: 64000000
+  - type: PowerMonitoringDevice
+    state: industrialsmes-static
+
+- type: entity
+  parent: SMESIndustrial
+  id: SMESIndustrialEmpty
+  suffix: Empty
+  components:
+  - type: Battery
+    startingCharge: 0
+
+- type: entity
+  parent: SMESAdvanced
   id: SMESAdvancedEmpty
   suffix: Empty
   components:
