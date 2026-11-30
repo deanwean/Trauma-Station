@@ -1,31 +1,45 @@
 #!/usr/bin/env python3
 
-import shutil
+import os
 import sys
+from datetime import datetime
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkstemp
 
 
 def main():
     root = Path(__file__).resolve().parent
     source = root / "Resources" / "Maps" / "voyager.yml"
-    destination = root / "bin" / "Content.Server" / "data" / "Maps" / "voyager.yml"
+    override = root / "bin" / "Content.Server" / "data" / "Maps" / "voyager.yml"
 
     try:
-        for directory in (source.parent, destination.parent):
-            if not directory.is_dir():
-                raise NotADirectoryError(f"Map directory does not exist: {directory}")
+        if not source.is_file():
+            raise FileNotFoundError(f"Resources map does not exist: {source}")
 
-        # Finish copying before replacing the server map so a failed copy leaves it intact.
-        with TemporaryDirectory(dir=destination.parent) as staging_directory:
-            staged_map = Path(staging_directory) / destination.name
-            shutil.copyfile(source, staged_map)
-            staged_map.replace(destination)
+        if override.parent.resolve() == source.parent.resolve():
+            print("The server Maps directory already points to Resources/Maps.")
+        elif override.is_file() or override.is_symlink():
+            timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            descriptor, backup_path = mkstemp(
+                prefix=f"voyager.{timestamp}-", suffix=".yml.bak", dir=override.parent
+            )
+            backup = Path(backup_path)
+            try:
+                os.close(descriptor)
+                override.replace(backup)
+            except OSError:
+                backup.unlink(missing_ok=True)
+                raise
+            print(f"Archived local Voyager override at {backup}")
+        elif override.exists():
+            raise OSError(f"Voyager override is not a map file: {override}")
+        else:
+            print("No local Voyager override found.")
     except OSError as error:
-        print(f"Voyager installation failed: {error}", file=sys.stderr)
+        print(f"Voyager override cleanup failed: {error}", file=sys.stderr)
         return 1
 
-    print(f"Installed Voyager at {destination}")
+    print(f"Voyager will load from {source}")
     return 0
 
 
