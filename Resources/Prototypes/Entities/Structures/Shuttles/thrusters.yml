@@ -151,6 +151,53 @@
     price: 1500
 
 - type: entity
+  id: ThrusterExtraLarge
+  name: extra-large thruster
+  suffix: 5x5, 20 kW
+  parent: ThrusterLarge
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          # Anchor on the center tile of the exhaust edge to preserve the space check.
+          bounds: "-2.45,-4.45,2.45,0.45"
+        density: 1750
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Anchorable
+    flags: Anchorable, Unanchorable
+  - type: ApcPowerReceiver
+    powerLoad: 20000
+  - type: Thruster
+    thrust: 5120000
+    basePowerLoad: 20000
+    inertiaThreshold: 1
+    burnShape: ["-2,0.5","-0.75,3.25","0.75,3.25","2,0.5"]
+  - type: Sprite
+    offset: 0,-2
+    layers:
+    - state: base
+      scale: 2.5,2.5
+      map: ["enum.ThrusterVisualLayers.Base"]
+    - state: thrust
+      scale: 2.5,2.5
+      map: ["enum.ThrusterVisualLayers.ThrustOn"]
+      shader: unshaded
+      visible: false
+    - state: thrust_burn_unshaded
+      scale: 2.5,2.5
+      map: ["enum.ThrusterVisualLayers.ThrustingUnshaded"]
+      shader: unshaded
+      visible: false
+      offset: 0,5
+
+- type: entity
   id: ThrusterUnanchored
   parent: Thruster
   suffix: Unanchored

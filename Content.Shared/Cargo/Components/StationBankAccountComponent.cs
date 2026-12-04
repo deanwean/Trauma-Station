@@ -18,6 +18,12 @@ public sealed partial class StationBankAccountComponent : Component
     public ProtoId<CargoAccountPrototype> PrimaryAccount = "Cargo";
 
     /// <summary>
+    /// The balance belongs to a local terminal and is exempt from station-wide adjustments.
+    /// </summary>
+    [DataField]
+    public bool Independent;
+
+    /// <summary>
     /// When giving funds to a particular account, the proportion of funds they should receive compared to remaining accounts.
     /// </summary>
     [DataField, AutoNetworkedField]

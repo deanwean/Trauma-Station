@@ -298,6 +298,8 @@ namespace Content.Client.Cargo.UI
         public void UpdateStation(EntityUid station)
         {
             _station = station;
+            TabContainer.SetTabVisible(1, station != _owner);
+            PointsLabel.ToolTip = station == _owner ? Loc.GetString("freelancer-account-deposit") : null;
         }
 
         protected override void FrameUpdate(FrameEventArgs args)

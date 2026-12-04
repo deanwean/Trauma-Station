@@ -32,6 +32,9 @@ public abstract partial class SharedCargoSystem : EntitySystem
         var stationQuery = EntityQueryEnumerator<StationBankAccountComponent>();
         while (stationQuery.MoveNext(out var uid, out var comp))
         {
+            if (comp.Independent)
+                continue;
+
             foreach (var (account, cash) in comp.Accounts)
             {
                 comp.Accounts[account] = cash - args.Fine;

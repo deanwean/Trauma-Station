@@ -39,6 +39,7 @@ namespace Content.Server.Cargo.Systems
             SubscribeLocalEvent<CargoOrderConsoleComponent, ComponentInit>(OnInit);
             SubscribeLocalEvent<CargoOrderConsoleComponent, InteractUsingEvent>(OnInteractUsing);
             SubscribeLocalEvent<CargoOrderConsoleComponent, GotEmaggedEvent>(OnEmagged);
+            InitializeFreelancerConsole();
         }
 
         private void OnInteractUsingCash(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
@@ -98,6 +99,15 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInteractUsing(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
         {
+            if (args.Handled)
+                return;
+
+            if (IsFreelancerConsole(uid))
+            {
+                DepositFreelancerCash(uid, component, ref args);
+                return;
+            }
+
             if (HasComp<CashComponent>(args.Used))
             {
                 OnInteractUsingCash(uid, component, ref args);
@@ -110,7 +120,7 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInit(EntityUid uid, CargoOrderConsoleComponent orderConsole, ComponentInit args)
         {
-            var station = _station.GetOwningStation(uid);
+            var station = GetOrderOwner(uid);
             UpdateOrderState(uid, station);
         }
 
@@ -130,7 +140,7 @@ namespace Content.Server.Cargo.Systems
             var stationQuery = EntityQueryEnumerator<StationBankAccountComponent>();
             while (stationQuery.MoveNext(out var uid, out var bank))
             {
-                if (Timing.CurTime < bank.NextIncomeTime)
+                if (bank.Independent || Timing.CurTime < bank.NextIncomeTime)
                     continue;
                 bank.NextIncomeTime += bank.IncomeDelay;
 
@@ -159,8 +169,9 @@ namespace Content.Server.Cargo.Systems
             */
 
             // <Trauma> - resource siphon blocking access
+            var freelancer = IsFreelancerConsole(uid);
             var siphons = EntityQueryEnumerator<ResourceSiphonComponent>();
-            while (siphons.MoveNext(out var sip))
+            while (!freelancer && siphons.MoveNext(out var sip))
             {
                 // it's over. the crew won't know what hit em.
                 if (sip.Active)
@@ -172,11 +183,11 @@ namespace Content.Server.Cargo.Systems
             }
             // </Trauma>
 
-            var station = _station.GetOwningStation(uid);
+            var station = GetOrderOwner(uid);
 
-            // No station to deduct from.
+            var stationData = CompOrNull<StationDataComponent>(station);
             if (!TryComp(station, out StationBankAccountComponent? bank) ||
-                !TryComp(station, out StationDataComponent? stationData) ||
+                (!freelancer && stationData == null) ||
                 !TryGetOrderDatabase(station, out var orderDatabase))
             {
                 _popup.PopupCursor(Loc.GetString("cargo-console-station-not-found"), args.Actor);
@@ -228,9 +239,12 @@ namespace Content.Server.Cargo.Systems
             var cost = product.Cost * order.OrderQuantity;
             var accountBalance = GetBalanceFromAccount((station.Value, bank), order.Account);
             // <Trauma>
-            var modifyEv = new ModifyCargoPriceEvent(cost);
-            RaiseLocalEvent(station.Value, ref modifyEv);
-            cost = modifyEv.Price;
+            if (!freelancer)
+            {
+                var modifyEv = new ModifyCargoPriceEvent(cost);
+                RaiseLocalEvent(station.Value, ref modifyEv);
+                cost = modifyEv.Price;
+            }
             // </Trauma>
 
             // Not enough balance
@@ -262,10 +276,12 @@ namespace Content.Server.Cargo.Systems
             }
 
             // can't buy guns on green, also handle if the destination was deleted
-            if (!CheckAlertPopup((uid, component), player, product, station.Value))
+            if (!freelancer && !CheckAlertPopup((uid, component), player, product, station.Value))
                 return;
 
-            if (GetEntity(component.Destination) is not {} dest || Deleted(dest) || Transform(dest).MapID != Transform(uid).MapID)
+            if (GetEntity(component.Destination) is not { } dest ||
+                TerminatingOrDeleted(dest) || Transform(dest).MapID != Transform(uid).MapID ||
+                (freelancer && !_tradeStationQuery.HasComponent(dest)))
             {
                 _popup.PopupCursor(Loc.GetString("cargo-console-destination-lost"), player);
                 PlayDenySound(uid, component);
@@ -283,23 +299,28 @@ namespace Content.Server.Cargo.Systems
             order.ApprovingConsole = GetNetEntity(uid);
             order.Approved = true;
 
-            var ev = new FulfillCargoOrderEvent((station.Value, stationData), order);
-            RaiseLocalEvent(dest, ref ev); // Trauma - raise it on the destination
-            ev.FulfillmentEntity ??= station.Value;
-
-            if (!ev.Handled)
+            EntityUid? fulfillmentEntity;
+            if (freelancer)
             {
-                ev.FulfillmentEntity = TryFulfillOrder((station.Value, stationData), order.Account, order, orderDatabase);
+                fulfillmentEntity = TryFulfillOrderAt(dest, order.Account, order, orderDatabase) ? dest : null;
+            }
+            else
+            {
+                var ev = new FulfillCargoOrderEvent((station.Value, stationData!), order);
+                RaiseLocalEvent(dest, ref ev); // Trauma - raise it on the destination
+                fulfillmentEntity = ev.Handled
+                    ? ev.FulfillmentEntity ?? station.Value
+                    : TryFulfillOrder((station.Value, stationData!), order.Account, order, orderDatabase);
+            }
 
-                if (ev.FulfillmentEntity == null)
-                {
-                    _popup.PopupCursor(Loc.GetString("cargo-console-unfulfilled"), args.Actor);
-                    PlayDenySound(uid, component);
-                    order.Approver = null;
-                    order.ApprovingConsole = null;
-                    order.Approved = false;
-                    return;
-                }
+            if (fulfillmentEntity == null)
+            {
+                _popup.PopupCursor(Loc.GetString("cargo-console-unfulfilled"), args.Actor);
+                PlayDenySound(uid, component);
+                order.Approver = null;
+                order.ApprovingConsole = null;
+                order.Approved = false;
+                return;
             }
 
             // <Trauma>
@@ -311,7 +332,7 @@ namespace Content.Server.Cargo.Systems
 
             _audio.PlayPvs(ApproveSound, uid);
 
-            if (!emagged)
+            if (!freelancer && !emagged)
             {
                 var message = Loc.GetString("cargo-console-unlock-approved-order-broadcast",
                     ("productName", product.Name), // Trauma - remove Loc.GetString its already localized
@@ -323,7 +344,7 @@ namespace Content.Server.Cargo.Systems
                     _radio.SendRadioMessage(uid, message, CargoOrderConsoleComponent.BaseAnnouncementChannel, uid, escapeMarkup: false);
             }
 
-            _popup.PopupCursor(Loc.GetString("cargo-console-trade-station", ("destination", MetaData(ev.FulfillmentEntity.Value).EntityName)), args.Actor);
+            _popup.PopupCursor(Loc.GetString("cargo-console-trade-station", ("destination", MetaData(fulfillmentEntity.Value).EntityName)), args.Actor);
 
             // Log order approval
             _adminLogger.Add(LogType.Action,
@@ -340,36 +361,34 @@ namespace Content.Server.Cargo.Systems
             // No slots at the trade station
             _listEnts.Clear();
             GetTradeStations(stationData, ref _listEnts);
-            EntityUid? tradeDestination = null;
-
-            // Try to fulfill from any station where possible, if the pad is not occupied.
             foreach (var trade in _listEnts)
             {
-                var tradePads = GetCargoPallets(trade, BuySellType.Buy);
-                _random.Shuffle(tradePads);
+                if (TryFulfillOrderAt(trade, account, order, orderDatabase))
+                    return trade;
+            }
 
-                var freePads = GetFreeCargoPallets(trade, tradePads);
-                if (freePads.Count >= order.OrderQuantity) //check if the station has enough free pallets
-                {
-                    foreach (var pad in freePads)
-                    {
-                        var coordinates = new EntityCoordinates(trade, pad.Transform.LocalPosition);
+            return null;
+        }
 
-                        if (FulfillOrder(order, account, coordinates, orderDatabase.PrinterOutput))
-                        {
-                            tradeDestination = trade;
-                            order.NumDispatched++;
-                            if (order.OrderQuantity <= order.NumDispatched) //Spawn a crate on free pellets until the order is fulfilled.
-                                break;
-                        }
-                    }
-                }
+        private bool TryFulfillOrderAt(EntityUid trade, ProtoId<CargoAccountPrototype> account, CargoOrderData order, StationCargoOrderDatabaseComponent orderDatabase)
+        {
+            var tradePads = GetCargoPallets(trade, BuySellType.Buy);
+            _random.Shuffle(tradePads);
+            var freePads = GetFreeCargoPallets(trade, tradePads);
+            if (freePads.Count < order.OrderQuantity)
+                return false;
 
-                if (tradeDestination != null)
+            foreach (var pad in freePads)
+            {
+                var coordinates = new EntityCoordinates(trade, pad.Transform.LocalPosition);
+                if (!FulfillOrder(order, account, coordinates, orderDatabase.PrinterOutput))
+                    continue;
+
+                if (++order.NumDispatched >= order.OrderQuantity)
                     break;
             }
 
-            return tradeDestination;
+            return order.NumDispatched > 0;
         }
 
         private void GetTradeStations(StationDataComponent data, ref List<EntityUid> ents)
@@ -385,7 +404,7 @@ namespace Content.Server.Cargo.Systems
 
         private void OnRemoveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleRemoveOrderMessage args)
         {
-            var station = _station.GetOwningStation(uid);
+            var station = GetOrderOwner(uid);
 
             if (component.Mode == CargoOrderConsoleMode.PrintSlip)
                 return;
@@ -442,7 +461,7 @@ namespace Content.Server.Cargo.Systems
             if (args.Amount <= 0)
                 return;
 
-            var stationUid = _station.GetOwningStation(uid);
+            var stationUid = GetOrderOwner(uid);
 
             if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
@@ -467,6 +486,13 @@ namespace Content.Server.Cargo.Systems
 
             var targetAccount = component.Mode == CargoOrderConsoleMode.SendToPrimary ? bank.PrimaryAccount : component.Account;
 
+            if (bank.Independent && orderDatabase.Orders[targetAccount].Count >= orderDatabase.Capacity)
+            {
+                _popup.PopupCursor(Loc.GetString("cargo-console-too-many"), player);
+                PlayDenySound(uid, component);
+                return;
+            }
+
             var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.Account);
 
             if (!TryAddOrder(stationUid.Value, targetAccount, data, orderDatabase))
@@ -484,7 +510,7 @@ namespace Content.Server.Cargo.Systems
 
         private void OnOrderUIOpened(EntityUid uid, CargoOrderConsoleComponent component, BoundUIOpenedEvent args)
         {
-            var station = _station.GetOwningStation(uid);
+            var station = GetOrderOwner(uid);
             UpdateOrderState(uid, station);
         }
 
@@ -586,7 +612,7 @@ namespace Content.Server.Cargo.Systems
 
             while (orderQuery.MoveNext(out var uid, out var _))
             {
-                var station = _station.GetOwningStation(uid);
+                var station = GetOrderOwner(uid);
                 if (station != dbUid)
                     continue;
 
@@ -755,7 +781,7 @@ namespace Content.Server.Cargo.Systems
 
         public List<ProtoId<CargoProductPrototype>> GetAvailableProducts(Entity<CargoOrderConsoleComponent> ent)
         {
-            if (_station.GetOwningStation(ent) is not { } station ||
+            if (GetOrderOwner(ent) is not { } station ||
                 !TryComp<StationCargoOrderDatabaseComponent>(station, out var db))
             {
                 return new List<ProtoId<CargoProductPrototype>>();
@@ -765,9 +791,10 @@ namespace Content.Server.Cargo.Systems
 
             // Note that a market must be both on the station and on the console to be available.
             var markets = ent.Comp.AllowedGroups.Intersect(db.Markets).ToList();
+            var freelancer = IsFreelancerConsole(ent);
             foreach (var product in ProtoMan.EnumeratePrototypes<CargoProductPrototype>())
             {
-                if (!markets.Contains(product.Group))
+                if (!markets.Contains(product.Group) || (freelancer && product.RequiredAlerts != null))
                     continue;
 
                 products.Add(product.ID);
