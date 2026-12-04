@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: construction
+  parent: BaseMaterial
+  id: SheetLeadGlass
+  graph: LeadGlass
+  targetNode: leadGlass
+
+- type: construction
+  parent: SheetLeadGlass
+  id: SheetReinforcedLeadGlass
+  targetNode: reinforcedLeadGlass
+
+- type: construction
+  parent: SheetLeadGlass
+  id: SheetReinforcedLeadGlassDirect
+  targetNode: reinforcedLeadGlassDirect
+
+- type: construction
+  parent: BaseWindow
+  id: LeadWindow
+  graph: LeadWindow
+  targetNode: leadWindow
+
+- type: construction
+  parent: LeadWindow
+  id: ReinforcedLeadWindow
+  targetNode: reinforcedLeadWindow
+
+- type: construction
+  parent: WindowDirectional
+  id: LeadWindowDirectional
+  graph: LeadWindow
+  targetNode: leadWindowDirectional
+
+- type: construction
+  parent: LeadWindowDirectional
+  id: ReinforcedLeadWindowDirectional
+  targetNode: reinforcedLeadWindowDirectional

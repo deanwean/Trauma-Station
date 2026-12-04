@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: AirlockExternal
+  id: AirlockLead
+  name: lead airlock
+  description: It opens, it closes, it might crush you, and there is so much radiation behind it.
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Doors/Airlocks/Standard/lead.rsi
+  - type: RadiationBlocker
+    blocksAllRadiation: true
+  - type: Destructible
+    scale: 1.25

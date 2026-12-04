@@ -41,3 +41,24 @@
   name: stack-drillhead
   icon: { sprite: /Textures/_Trauma/Objects/Tools/drillhead.rsi, state: icon }
   spawn: DrillHead
+
+- type: stack
+  parent: BaseSheetStack
+  id: Lead
+  name: materials-lead-sheet
+  icon: { sprite: /Textures/_Trauma/Objects/Materials/Sheets/lead.rsi, state: lead }
+  spawn: SheetLead1
+
+- type: stack
+  parent: BaseSheetStack
+  id: LeadGlass
+  name: materials-lead-glass
+  icon: { sprite: /Textures/_Trauma/Objects/Materials/Sheets/lead_glass.rsi, state: lglass }
+  spawn: SheetLeadGlass1
+
+- type: stack
+  parent: BaseSheetStack
+  id: ReinforcedLeadGlass
+  name: materials-reinforced-lead-glass
+  icon: { sprite: /Textures/_Trauma/Objects/Materials/Sheets/lead_glass.rsi, state: rlglass }
+  spawn: SheetReinforcedLeadGlass1

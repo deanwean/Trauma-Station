@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: SheetMetalBase
+  id: SheetLead
+  name: lead sheet
+  suffix: 10
+  description: A dense sheet of lead used in radiation shielding.
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Lead: 100
+  - type: Stack
+    stackType: Lead
+    count: 10
+    baseLayer: base
+    layerStates: [lead, lead_2, lead_3]
+  - type: Sprite
+    sprite: _Trauma/Objects/Materials/Sheets/lead.rsi
+    state: lead
+    layers:
+    - state: lead
+      map: [base]
+  - type: Item
+    sprite: _Trauma/Objects/Materials/Sheets/lead.rsi
+    heldPrefix: lead
+
+- type: entity
+  parent: SheetLead
+  id: SheetLead1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: SheetGlassBase
+  id: SheetLeadGlass
+  name: lead glass sheet
+  suffix: Full
+  description: A sheet of dense lead glass used to build radiation-shielding windows.
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      LeadGlass: 100
+  - type: Stack
+    stackType: LeadGlass
+    baseLayer: base
+    layerStates: [lglass, lglass_2, lglass_3]
+  - type: Sprite
+    sprite: _Trauma/Objects/Materials/Sheets/lead_glass.rsi
+    state: lglass_3
+    layers:
+    - state: lglass_3
+      map: [base]
+  - type: Item
+    sprite: _Trauma/Objects/Materials/Sheets/lead_glass.rsi
+    heldPrefix: lglass
+  - type: Construction
+    graph: LeadGlass
+    node: leadGlass
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -4
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassLead:
+            min: 1
+            max: 1
+
+- type: entity
+  parent: SheetLeadGlass
+  id: SheetLeadGlass1
+  suffix: Single
+  components:
+  - type: Sprite
+    state: lglass
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: SheetLeadGlass
+  id: SheetReinforcedLeadGlass
+  name: reinforced lead-glass sheet
+  description: A sheet of lead glass reinforced with plasteel for reactor windows.
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      ReinforcedLeadGlass: 100
+  - type: Stack
+    stackType: ReinforcedLeadGlass
+    layerStates: [rlglass, rlglass_2, rlglass_3]
+  - type: Sprite
+    state: rlglass_3
+    layers:
+    - state: rlglass_3
+      map: [base]
+  - type: Item
+    heldPrefix: rlglass
+  - type: Construction
+    node: reinforcedLeadGlass
+
+- type: entity
+  parent: SheetReinforcedLeadGlass
+  id: SheetReinforcedLeadGlass1
+  suffix: Single
+  components:
+  - type: Sprite
+    state: rlglass
+  - type: Stack
+    count: 1
