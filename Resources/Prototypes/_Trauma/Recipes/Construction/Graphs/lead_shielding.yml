@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: constructionGraph
+  id: LeadShielding
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity
+    edges:
+    - to: unsecured
+      completed: &snapToWall
+      - !type:SnapToGrid
+      steps: &mountLeadSheets
+      - material: Lead
+        amount: 2
+        doAfter: 2
+    - to: unsecuredCorner
+      completed: *snapToWall
+      steps: *mountLeadSheets
+
+  - node: unsecured
+    entity: LeadShieldingUnsecured
+    edges:
+    - to: shielding
+      conditions: &requireWall
+      - !type:ComponentInTile
+        component: Wall
+        hasEntity: true
+      steps: &screw
+      - tool: Screwing
+        doAfter: 1
+    - to: start
+      completed: &recoverSheets
+      - !type:GivePrototype
+        prototype: SheetLead1
+        amount: 2
+      steps: &pry
+      - tool: Prying
+        doAfter: 1
+
+  - node: unsecuredCorner
+    entity: LeadShieldingCornerUnsecured
+    edges:
+    - to: corner
+      conditions: *requireWall
+      steps: *screw
+    - to: start
+      completed: *recoverSheets
+      steps: *pry
+
+  - node: shielding
+    entity: LeadShielding
+    edges:
+    - to: unsecured
+      steps: *screw
+
+  - node: corner
+    entity: LeadShieldingCorner
+    edges:
+    - to: unsecuredCorner
+      steps: *screw

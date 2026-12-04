@@ -309,13 +309,15 @@ public partial class RadiationSystem
         // iterate tiles in grid line from source to destination
         foreach (var (point, dist) in AdvancedGridRaycast(sourceGrid, destGrid))
         {
-            if (!resistanceMap.TryGetValue(point, out var resData))
+            if (dist <= 0 || !resistanceMap.TryGetValue(point, out var tileResistance)) // Trauma - ignore zero-length tile crossings
                 continue;
 
-            var passRatioFromRadResistance = (1 / (resData > 2 ? (resData / 2) : 1));
-
-            var passthroughRatio = MathF.Pow(passRatioFromRadResistance, dist);
-            ray.Rads *= passthroughRatio;
+            // <Trauma>
+            if (tileResistance.FullBlockers > 0)
+                ray.Rads = 0;
+            else
+                ray.Rads *= MathF.Pow(2f / MathF.Max(2f, tileResistance.Resistance), dist);
+            // </Trauma>
 
             // save data for debug
             if (saveVisitedTiles && blockers is not null)

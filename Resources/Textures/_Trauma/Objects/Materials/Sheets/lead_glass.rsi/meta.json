@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Sprited for Traumastation by @Paradoxum on Discord",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "lglass"
+    },
+    {
+      "name": "lglass_2"
+    },
+    {
+      "name": "lglass_3"
+    },
+    {
+      "name": "lglass-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "lglass-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "rlglass"
+    },
+    {
+      "name": "rlglass_2"
+    },
+    {
+      "name": "rlglass_3"
+    },
+    {
+      "name": "rlglass-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "rlglass-inhand-right",
+      "directions": 4
+    }
+  ]
+}

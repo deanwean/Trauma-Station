@@ -10,7 +10,7 @@ namespace Content.Server.Radiation.Components;
 public sealed partial class RadiationGridResistanceComponent : Component
 {
     /// <summary>
-    ///     Radiation resistance per tile.
+    ///     Combined radiation resistance and number of complete blockers per tile.
     /// </summary>
-    public readonly Dictionary<Vector2i, float> ResistancePerTile = new();
+    public readonly Dictionary<Vector2i, (float Resistance, int FullBlockers)> ResistancePerTile = new(); // Trauma - support complete blockers
 }

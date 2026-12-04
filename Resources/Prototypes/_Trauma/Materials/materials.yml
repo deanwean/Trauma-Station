@@ -53,3 +53,26 @@
   icon: { sprite: _Trauma/Objects/Tools/drillhead.rsi, state: icon }
   color: "#000000"
   price: 0
+
+- type: material
+  id: Lead
+  stackEntity: SheetLead1
+  name: materials-lead-sheet
+  icon: { sprite: _Trauma/Objects/Materials/Sheets/lead.rsi, state: lead }
+  price: 1
+
+- type: material
+  id: LeadGlass
+  stackEntity: SheetLeadGlass1
+  name: materials-lead-glass
+  icon: { sprite: _Trauma/Objects/Materials/Sheets/lead_glass.rsi, state: lglass }
+  color: "#FFBF00"
+  price: 1.15
+
+- type: material
+  id: ReinforcedLeadGlass
+  stackEntity: SheetReinforcedLeadGlass1
+  name: materials-reinforced-lead-glass
+  icon: { sprite: _Trauma/Objects/Materials/Sheets/lead_glass.rsi, state: rlglass }
+  color: "#FFBF00"
+  price: 1.45

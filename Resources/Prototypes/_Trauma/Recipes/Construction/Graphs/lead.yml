@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: constructionGraph
+  id: LeadGlass
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: leadGlass
+      completed: &singleSheet
+      - !type:SetStackCount
+        amount: 1
+      steps:
+      - material: Glass
+      - material: Lead
+    - to: reinforcedLeadGlass
+      completed: *singleSheet
+      steps:
+      - material: LeadGlass
+      - material: Plasteel
+    - to: reinforcedLeadGlassDirect
+      completed: *singleSheet
+      steps:
+      - material: Glass
+      - material: Lead
+      - material: Plasteel
+
+  - node: leadGlass
+    entity: SheetLeadGlass
+
+  - node: reinforcedLeadGlass
+    entity: SheetReinforcedLeadGlass
+
+  - node: reinforcedLeadGlassDirect
+    entity: SheetReinforcedLeadGlass
+
+- type: constructionGraph
+  id: LeadWindow
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: leadWindow
+      steps:
+      - material: LeadGlass
+        amount: 2
+        doAfter: 2
+    - to: reinforcedLeadWindow
+      steps:
+      - material: ReinforcedLeadGlass
+        amount: 2
+        doAfter: 3
+    - to: leadWindowDirectional
+      steps:
+      - material: LeadGlass
+        amount: 1
+        doAfter: 2
+    - to: reinforcedLeadWindowDirectional
+      steps:
+      - material: ReinforcedLeadGlass
+        amount: 1
+        doAfter: 3
+
+  - node: leadWindow
+    entity: LeadWindow
+    edges:
+    - to: start
+      completed:
+      - !type:GivePrototype
+        prototype: SheetLeadGlass1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps: &windowDisassembly
+      - tool: Screwing
+        doAfter: 2
+      - tool: Prying
+        doAfter: 3
+      - tool: Screwing
+        doAfter: 2
+      - tool: Anchoring
+        doAfter: 3
+
+  - node: reinforcedLeadWindow
+    entity: ReinforcedLeadWindow
+    edges:
+    - to: start
+      completed:
+      - !type:GivePrototype
+        prototype: SheetReinforcedLeadGlass1
+        amount: 2
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Welding
+        doAfter: 5
+      - tool: Screwing
+        doAfter: 2
+      - tool: Prying
+        doAfter: 3
+      - tool: Welding
+        doAfter: 5
+      - tool: Screwing
+        doAfter: 2
+      - tool: Anchoring
+        doAfter: 3
+
+  - node: leadWindowDirectional
+    entity: LeadWindowDirectional
+    edges:
+    - to: start
+      completed:
+      - !type:GivePrototype
+        prototype: SheetLeadGlass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps: *windowDisassembly
+
+  - node: reinforcedLeadWindowDirectional
+    entity: ReinforcedLeadWindowDirectional
+    edges:
+    - to: start
+      completed:
+      - !type:GivePrototype
+        prototype: SheetReinforcedLeadGlass1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps: *windowDisassembly
