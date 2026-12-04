@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: MarkerBase
+  id: VisitorExecutiveOfficerSpawner
+  name: visiting executive officer spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Markers/jobs.rsi
+      state: hop
+  - type: RandomHumanoidSpawner
+    settings: VisitorExecutiveOfficer
+
+- type: randomHumanoidSettings
+  id: VisitorExecutiveOfficer
+  parent: VisitorHead
+  components:
+  - type: GhostRole
+    job: ExecutiveOfficer
+    name: job-name-executive-officer
+    description: ghost-role-information-executive-officer-description
+  - type: CommandStaff
+  - type: Loadout
+    prototypes: [VisitorExecutiveOfficer]
+    roleLoadout: [RoleSurvivalExecutiveOfficer]
+
+- type: roleLoadout
+  id: RoleSurvivalExecutiveOfficer
+  groups:
+  - SurvivalSecurity
+  - GroupSpeciesBreathToolSecurity
+
+- type: startingGear
+  id: VisitorExecutiveOfficer
+  equipment:
+    eyes: ClothingEyesGlassesCommand
+    head: ClothingHeadHatBeretCommand
+    ears: ClothingHeadsetAltCommand
+    jumpsuit: ClothingUniformJumpsuitCommandGeneric
+    outerClothing: ClothingOuterArmorBasic
+    gloves: ClothingHandsGlovesSecurity
+    shoes: ClothingShoesBootsJackAdvanced
+    pocket1: WeaponDisabler
+    id: ExecutiveOfficerPDA
+    back: ClothingBackpackSecurity
+    belt: ClothingBeltSecurity
+  storage:
+    belt:
+    - Stunbaton
+    - WeaponTaser
+    - WeaponLaserCellRevolver
+    - Handcuffs
+    - Handcuffs
+    - PowerCellPulseRevolver
+    - PowerCellPulseRevolver
+    - PowerCellPulseRevolver
+
+- type: job
+  id: ExecutiveOfficer
+  name: job-name-executive-officer
+  description: ghost-role-information-executive-officer-description
+  playTimeTracker: JobExecutiveOfficer
+  setPreference: false
+  icon: JobIconHeadOfPersonnel
+  supervisors: job-supervisors-captain
+  # Includes the extra HoP clearances from Trauma's partial prototype.
+  access:
+  - Command
+  - Bar
+  - Service
+  - Maintenance
+  - Janitor
+  - Theatre
+  - Kitchen
+  - Chapel
+  - Hydroponics
+  - External
+  - Cryogenics
+  - Chemistry
+  - Engineering
+  - Research
+  - Detective
+  - Salvage
+  - Security
+  - Brig
+  - Lawyer
+  - Cargo
+  - Atmospherics
+  - Medical
+  - GenpopEnter
+  - GenpopLeave
+  - Journalism
+  - Library
+  - Robotics
+  - Genetics
+
+- type: playTimeTracker
+  id: JobExecutiveOfficer
+
+- type: entity
+  parent: [IDCardStandard, BaseCommandContraband]
+  id: ExecutiveOfficerIDCard
+  name: executive officer ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: gold
+    - state: idheadofpersonnel
+  - type: Item
+    heldPrefix: gold
+  - type: PresetIdCard
+    job: ExecutiveOfficer
+
+- type: entity
+  parent: [BasePDA, BaseCommandContraband]
+  id: ExecutiveOfficerPDA
+  name: XO PDA
+  description: A personal data assistant issued to an executive officer.
+  components:
+  - type: Pda
+    id: ExecutiveOfficerIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType: !type:String pda-xo
+  - type: Sprite
+    sprite: _Trauma/Objects/Devices/xo_pda.rsi
+    layers:
+    - map: ["enum.PdaVisualLayers.Base"]
+      state: pda-xo
+    - map: ["enum.PdaVisualLayers.Flashlight"]
+      sprite: Objects/Devices/pda.rsi
+      state: light_overlay
+      shader: unshaded
+      visible: false
+    - map: ["enum.PdaVisualLayers.IdLight"]
+      sprite: Objects/Devices/pda.rsi
+      state: id_overlay
+      shader: unshaded
+      visible: false
+  - type: Icon
+    sprite: _Trauma/Objects/Devices/xo_pda.rsi
+    state: pda-xo
+  - type: PdaBorderColor
+    borderColor: "#253b58"
