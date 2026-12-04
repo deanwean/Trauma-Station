@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: [BaseWindowStructure, BaseRCDResistant]
+  id: LeadWindow
+  name: lead glass window
+  description: &leadWindowDescription Don't smudge up the glass down there, especially since its blocking so much radiation.
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Windows/lead_window.rsi
+  - type: Icon
+    sprite: _Trauma/Structures/Windows/lead_window.rsi
+    state: full
+  - type: Construction
+    graph: LeadWindow
+    node: leadWindow
+  - type: RadiationBlocker
+    resistance: 100
+  - type: Damageable
+    damageModifierSet: Glass
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: &shatter
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassLead:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: DamageVisuals
+    damageDivisor: 4
+
+- type: entity
+  parent: [BaseWindowStructureDirectional, BaseRCDResistant]
+  id: LeadWindowDirectional
+  name: directional lead glass window
+  description: *leadWindowDescription
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Windows/lead_directional.rsi
+    state: window
+  - type: Icon
+    sprite: _Trauma/Structures/Windows/lead_directional.rsi
+    state: window
+  - type: Construction
+    graph: LeadWindow
+    node: leadWindowDirectional
+  - type: RadiationBlocker
+    resistance: 50
+  - type: Damageable
+    damageModifierSet: Glass
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: *shatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassLead:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: DamageVisuals
+    damageDivisor: 2
+
+- type: entity
+  parent: [BaseDeltaPressureReinforcedGlass, BaseWindowStructure, BaseRCDResistant]
+  id: ReinforcedLeadWindow
+  name: reinforced lead-glass window
+  description: *leadWindowDescription
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Windows/reinforced_lead_window.rsi
+  - type: Icon
+    sprite: _Trauma/Structures/Windows/reinforced_lead_window.rsi
+    state: full
+  - type: IconSmooth
+    base: rwindow
+  - type: Construction
+    graph: LeadWindow
+    node: reinforcedLeadWindow
+  - type: RadiationBlocker
+    blocksAllRadiation: true
+  - type: Repairable
+    fuelCost: 10
+    doAfterDelay: 2
+  - type: Damageable
+    damageModifierSet: RGlass
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: *shatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassLead:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: DamageVisuals
+    damageDivisor: 14
+  - type: Penetratable
+    penetrateDamage: 50
+    damagePenalty: 0.1
+
+- type: entity
+  parent: [BaseDeltaPressureReinforcedGlassQuarter, BaseWindowStructureDirectional, BaseRCDResistant]
+  id: ReinforcedLeadWindowDirectional
+  name: directional reinforced lead-glass window
+  description: *leadWindowDescription
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Windows/lead_directional.rsi
+    state: reinforced_window
+  - type: Icon
+    sprite: _Trauma/Structures/Windows/lead_directional.rsi
+    state: reinforced_window
+  - type: Construction
+    graph: LeadWindow
+    node: reinforcedLeadWindowDirectional
+  - type: RadiationBlocker
+    blocksAllRadiation: true
+  - type: Damageable
+    damageModifierSet: RGlass
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 175
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: *shatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassLead:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: DamageVisuals
+    damageDivisor: 7
+  - type: Penetratable
+    penetrateDamage: 25
+    damagePenalty: 0.1

@@ -61,7 +61,11 @@ public partial class RadiationSystem
 
         while (gridQuery.MoveNext(out var gridUid, out _, out var resistance))
         {
-            var resMap = resistance.ResistancePerTile;
+            // <Trauma>
+            var resMap = new Dictionary<Vector2i, float>(resistance.ResistancePerTile.Count);
+            foreach (var (position, tile) in resistance.ResistancePerTile)
+                resMap.Add(position, tile.FullBlockers > 0 ? float.PositiveInfinity : tile.Resistance);
+            // </Trauma>
             dict.Add(GetNetEntity(gridUid), resMap);
         }
 

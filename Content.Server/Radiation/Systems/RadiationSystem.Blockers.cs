@@ -28,9 +28,7 @@ public partial class RadiationSystem
 
     private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ref ComponentShutdown args)
     {
-        if (component.Enabled)
-            return;
-        RemoveTile(uid, component);
+        RemoveTile(component); // Trauma - unregister blockers on destruction or component removal
     }
 
     private void OnAnchorChanged(EntityUid uid, RadiationBlockerComponent component, ref AnchorStateChangedEvent args)
@@ -41,7 +39,7 @@ public partial class RadiationSystem
         }
         else
         {
-            RemoveTile(uid, component);
+            RemoveTile(component); // Trauma
         }
     }
 
@@ -74,7 +72,7 @@ public partial class RadiationSystem
         component.Enabled = isEnabled;
 
         if (!component.Enabled)
-            RemoveTile(uid, component);
+            RemoveTile(component); // Trauma
         else
             AddTile(uid, component);
     }
@@ -84,11 +82,11 @@ public partial class RadiationSystem
         // check that last position was removed
         if (component.CurrentPosition != null)
         {
-            RemoveTile(uid, component);
+            RemoveTile(component); // Trauma
         }
 
         // check if entity even provide some rad protection
-        if (!component.Enabled || component.RadResistance <= 0)
+        if (!component.Enabled || (!component.BlocksAllRadiation && component.RadResistance <= 0)) // Trauma
             return;
 
         // check if it's on a grid
@@ -99,59 +97,43 @@ public partial class RadiationSystem
         // save resistance into rad protection grid
         var gridId = trs.GridUid.Value;
         var tilePos = _maps.TileIndicesFor((trs.GridUid.Value, grid), trs.Coordinates);
-        AddToTile(gridId, tilePos, component.RadResistance);
+        UpdateTile((gridId, EnsureComp<RadiationGridResistanceComponent>(gridId)), tilePos, component, 1); // Trauma
 
         // and remember it as last valid position
         component.CurrentPosition = (gridId, tilePos);
     }
 
-    private void RemoveTile(EntityUid uid, RadiationBlockerComponent component)
+    // <Trauma>
+    private void RemoveTile(RadiationBlockerComponent component)
     {
-        // check if blocker was placed on grid before component was removed
-        if (component.CurrentPosition == null)
+        if (component.CurrentPosition is not { } position)
             return;
-        var (gridId, tilePos) = component.CurrentPosition.Value;
 
-        // try to remove
-        RemoveFromTile(gridId, tilePos, component.RadResistance);
         component.CurrentPosition = null;
+        var (gridUid, tile) = position;
+        if (TryComp<RadiationGridResistanceComponent>(gridUid, out var resistance))
+            UpdateTile((gridUid, resistance), tile, component, -1);
     }
 
-    private void AddToTile(EntityUid gridUid, Vector2i tilePos, float radResistance)
+    private void UpdateTile(Entity<RadiationGridResistanceComponent> grid, Vector2i tile,
+        RadiationBlockerComponent blocker, int change)
     {
-        // get existing rad resistance grid or create it if it doesn't exist
-        var resistance = EnsureComp<RadiationGridResistanceComponent>(gridUid);
-        var grid = resistance.ResistancePerTile;
-
-        // add to existing cell more rad resistance
-        var newResistance = radResistance;
-        if (grid.TryGetValue(tilePos, out var existingResistance))
-        {
-            newResistance += existingResistance;
-        }
-        grid[tilePos] = newResistance;
-    }
-
-    private void RemoveFromTile(EntityUid gridUid, Vector2i tilePos, float radResistance)
-    {
-        // get grid
-        if (!TryComp(gridUid, out RadiationGridResistanceComponent? resistance))
-            return;
-        var grid = resistance.ResistancePerTile;
-
-        // subtract resistance from tile
-        if (!grid.TryGetValue(tilePos, out var existingResistance))
-            return;
-        existingResistance -= radResistance;
-
-        // remove tile from grid if no resistance left
-        if (existingResistance > 0)
-            grid[tilePos] = existingResistance;
+        var tiles = grid.Comp.ResistancePerTile;
+        var (resistance, fullBlockers) = tiles.GetValueOrDefault(tile);
+        if (blocker.BlocksAllRadiation)
+            fullBlockers += change;
         else
+            resistance += blocker.RadResistance * change;
+
+        if (resistance > 0 || fullBlockers > 0)
         {
-            grid.Remove(tilePos);
-            if (grid.Count == 0)
-                RemComp(gridUid, resistance);
+            tiles[tile] = (resistance, fullBlockers);
+            return;
         }
+
+        tiles.Remove(tile);
+        if (tiles.Count == 0)
+            RemComp(grid.Owner, grid.Comp);
     }
+    // </Trauma>
 }

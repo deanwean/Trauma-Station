@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  abstract: true
+  parent: [BaseWallmountMetallic, StructureHealthFurniture, BaseRCDResistant]
+  id: BaseLeadShielding
+  name: lead shielding
+  description: Keeps the radiation in, and the greytide out.
+  components:
+  - type: LeadShielding
+  - type: Sprite
+    sprite: _Trauma/Structures/Walls/lead_shielding.rsi
+  - type: Construction
+    graph: LeadShielding
+
+- type: entity
+  abstract: true
+  parent: BaseLeadShielding
+  id: BaseLeadShieldingStraight
+  components:
+  - type: Sprite
+    state: shielding
+
+- type: entity
+  abstract: true
+  parent: BaseLeadShielding
+  id: BaseLeadShieldingCorner
+  name: lead shielding corner
+  components:
+  - type: LeadShielding
+    corner: true
+  - type: WallMount
+    direction: 45
+  - type: Sprite
+    state: corner_inside
+
+- type: entity
+  parent: BaseLeadShieldingStraight
+  id: LeadShieldingUnsecured
+  suffix: Unsecured
+  components:
+  - type: Sprite
+    state: assembly
+  - type: Construction
+    node: unsecured
+
+- type: entity
+  parent: BaseLeadShieldingCorner
+  id: LeadShieldingCornerUnsecured
+  suffix: Unsecured
+  components:
+  - type: Sprite
+    state: corner_assembly
+  - type: Construction
+    node: unsecuredCorner
+
+- type: entity
+  parent: BaseLeadShieldingStraight
+  id: LeadShielding
+  components:
+  - type: Icon
+    sprite: _Trauma/Structures/Walls/lead_shielding.rsi
+    state: shielding
+  - type: Sprite
+    layers:
+    - state: shielding
+    - state: cap_left
+      map: [leftCap]
+    - state: cap_right
+      map: [rightCap]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.LeadShieldingVisuals.LeftCap:
+        leftCap:
+          True: { visible: true }
+          False: { visible: false }
+      enum.LeadShieldingVisuals.RightCap:
+        rightCap:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Construction
+    node: shielding
+  - type: RadiationBlocker
+    enabled: false
+    blocksAllRadiation: true
+
+- type: entity
+  parent: BaseLeadShieldingCorner
+  id: LeadShieldingCorner
+  components:
+  - type: Icon
+    sprite: _Trauma/Structures/Walls/lead_shielding.rsi
+    state: corner_inside
+  - type: Construction
+    node: corner
+  - type: RadiationBlocker
+    enabled: false
+    blocksAllRadiation: true

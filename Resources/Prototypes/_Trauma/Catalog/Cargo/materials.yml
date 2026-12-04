@@ -19,3 +19,13 @@
   cost: 1200
   category: cargoproduct-category-name-materials
   group: market
+
+- type: cargoProduct
+  id: MaterialLead
+  icon:
+    sprite: _Trauma/Objects/Materials/Sheets/lead.rsi
+    state: lead_2
+  product: CrateMaterialLead
+  cost: 1500
+  category: cargoproduct-category-name-materials
+  group: market

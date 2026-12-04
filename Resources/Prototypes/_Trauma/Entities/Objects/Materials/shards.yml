@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: ShardBase
+  id: ShardGlassLead
+  name: lead glass shard
+  description: A sharp piece of lead glass
+  components:
+  - type: Sprite
+    color: "#FFBF00"
+  - type: PhysicalComposition
+    materialComposition:
+      Glass: 25
