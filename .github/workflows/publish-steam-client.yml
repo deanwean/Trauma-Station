@@ -1,0 +1,148 @@
+name: Publish Steam Client
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-steam-client
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    outputs:
+      revision: ${{ steps.engine.outputs.revision }}
+      engine-version: ${{ steps.engine.outputs.version }}
+      archive-hash: ${{ steps.package.outputs.hash }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: rob-dev
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Check out the matching stock engine
+        id: engine
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $revision = git rev-parse HEAD
+          $quietPin = git rev-parse "${revision}:RobustToolbox"
+          $quiet = Join-Path $env:RUNNER_TEMP 'quiet-toolbox'
+          git -c core.longpaths=true clone --filter=blob:none --no-checkout https://github.com/Trauma-Station/QuietToolbox.git $quiet
+          $stockTag = git -C $quiet describe --tags --abbrev=0 $quietPin
+          if ($stockTag -notmatch '^v(\d+\.\d+\.\d+)$') {
+              throw "Expected a stable stock engine tag, got $stockTag"
+          }
+          $version = $Matches[1]
+          git -c core.longpaths=true clone --branch $stockTag --depth 1 --recurse-submodules https://github.com/space-wizards/RobustToolbox.git RobustToolbox
+          "revision=$revision" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build and validate the Steam client
+        id: package
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Get-ChildItem -Directory -Filter 'Content.*' | ForEach-Object {
+              Get-ChildItem -LiteralPath $_.FullName -Filter '*.csproj' | ForEach-Object {
+                  $source = [IO.File]::ReadAllText($_.FullName)
+                  if ($source.Contains('TraumaStation.ImageSharp')) {
+                      [IO.File]::WriteAllText($_.FullName, $source.Replace('TraumaStation.ImageSharp', 'SixLabors.ImageSharp'))
+                  }
+              }
+          }
+          dotnet run --project Content.Packaging --configuration Release -- client --no-wipe-release
+          Move-Item -LiteralPath 'release/SS14.Client.zip' -Destination 'release/Content.Client.zip'
+          $archive = 'release/Content.Client.zip'
+          @'
+          import re
+          from zipfile import ZipFile
+
+          with ZipFile("release/Content.Client.zip") as archive:
+              names = archive.namelist()
+              required = {"manifest.yml", "Assemblies/Content.Client.dll", "Assemblies/Content.Trauma.Client.dll"}
+              if not all(name in names and archive.getinfo(name).file_size for name in required):
+                  raise SystemExit("Missing or empty required client files")
+              private_file = re.compile(r"(^|/)(?:\.git|server_config\.toml|admins\.txt|\.env|appsettings\.json|credentials(?:\.[^/]+)?|[^/]+\.(?:db|sqlite3?|pem|pfx|key))$", re.I)
+              if any(private_file.search(name) for name in names):
+                  raise SystemExit("Unexpected server configuration or credential file in client package")
+              if archive.testzip() is not None:
+                  raise SystemExit("Client archive failed ZIP verification")
+          '@ | python -
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
+          "hash=$hash" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-client
+          path: release/Content.Client.zip
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: steam-client
+
+      - name: Publish and verify the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.build.outputs.revision }}
+          ENGINE_VERSION: ${{ needs.build.outputs.engine-version }}
+          EXPECTED_HASH: ${{ needs.build.outputs.archive-hash }}
+        run: |
+          set -euo pipefail
+          archive=Content.Client.zip
+          sha="$(sha256sum "$archive" | cut -d ' ' -f1)"
+          test "$sha" = "$EXPECTED_HASH"
+          tag="rob-dev-client-${sha:0:12}"
+          release_info() {
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft
+          }
+          if ! info="$(release_info 2>/dev/null)"; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$REVISION" --draft --latest=false \
+              --title "Trauma Steam client $tag" \
+              --notes "Steam-compatible client for rob-dev commit $REVISION, built for RobustToolbox $ENGINE_VERSION."
+            info="$(release_info)"
+          fi
+          release_id="$(jq -er '.databaseId' <<< "$info")"
+          is_draft="$(jq -r '.isDraft' <<< "$info")"
+          size="$(stat -c %s "$archive")"
+          asset_verified() {
+            gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" \
+              --jq '.[] | select(.name == "Content.Client.zip" and .state == "uploaded") | [.size, .digest] | @tsv' \
+              | grep -Fx "$(printf '%s\tsha256:%s' "$size" "$sha")" >/dev/null
+          }
+          if [[ "$is_draft" == true ]]; then
+            if ! asset_verified; then
+              gh release upload "$tag" "$archive" --repo "$GITHUB_REPOSITORY" --clobber
+            fi
+            asset_verified
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+          fi
+          asset_verified
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$archive"
+          curl --fail --silent --show-error --location --head --retry 3 "$url" >/dev/null
+          {
+            printf '### Steam client ready\n\n'
+            printf 'Built from rob-dev commit `%s`. Use this download with a server built from that commit.\n\n' "$REVISION"
+            printf '[GitHub release](https://github.com/%s/releases/tag/%s)\n\n' "$GITHUB_REPOSITORY" "$tag"
+            printf '```toml\n[build]\nfork_id = "trauma-rob-dev"\nengine_version = "%s"\nversion = "%s"\ndownload_url = "%s"\nhash = "%s"\n```\n' \
+              "$ENGINE_VERSION" "$tag" "$url" "${sha^^}"
+          } >> "$GITHUB_STEP_SUMMARY"
