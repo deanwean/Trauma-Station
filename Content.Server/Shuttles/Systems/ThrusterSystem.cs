@@ -242,15 +242,13 @@ public sealed partial class ThrusterSystem : EntitySystem
             }
         }
 
-        if (component.Type == ThrusterType.Linear)
+        if (component.Type == ThrusterType.Linear && (oldDirection != direction || args.ParentChanged))
         {
-            oldShuttleComponent.LinearThrust[oldDirection] -= component.Thrust;
-            DebugTools.Assert(oldShuttleComponent.LinearThrusters[oldDirection].Contains(uid));
-            oldShuttleComponent.LinearThrusters[oldDirection].Remove(uid);
-
-            shuttleComponent.LinearThrust[direction] += component.Thrust;
-            DebugTools.Assert(!shuttleComponent.LinearThrusters[direction].Contains(uid));
-            shuttleComponent.LinearThrusters[direction].Add(uid);
+            UnregisterLinearThruster(uid, component, oldShuttleComponent, oldDirection);
+            RegisterLinearThruster(uid, component, shuttleComponent, direction);
+            RefreshCenter(oldShuttleComponent);
+            if (args.ParentChanged)
+                RefreshCenter(shuttleComponent);
         }
     }
 
@@ -326,9 +324,7 @@ public sealed partial class ThrusterSystem : EntitySystem
             case ThrusterType.Linear:
                 var direction = (int)xform.LocalRotation.GetCardinalDir() / 2;
 
-                shuttleComponent.LinearThrust[direction] += component.Thrust;
-                DebugTools.Assert(!shuttleComponent.LinearThrusters[direction].Contains(uid));
-                shuttleComponent.LinearThrusters[direction].Add(uid);
+                RegisterLinearThruster(uid, component, shuttleComponent, direction);
 
                 // Don't just add / remove the fixture whenever the thruster fires because perf
                 if (TryComp(uid, out PhysicsComponent? physicsComponent) &&
@@ -360,43 +356,72 @@ public sealed partial class ThrusterSystem : EntitySystem
         }
 
         _ambient.SetAmbience(uid, true);
-        RefreshCenter(uid, shuttleComponent);
+        RefreshCenter(shuttleComponent);
         UpdatePowerLoad((uid, component));
     }
 
-    /// <summary>
-    /// Refreshes the center of thrust for movement calculations.
-    /// </summary>
-    private void RefreshCenter(EntityUid uid, ShuttleComponent shuttle)
+    private void RegisterLinearThruster(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int forward)
     {
-        // TODO: Only refresh relevant directions.
-        var center = Vector2.Zero;
+        shuttle.ForwardThrusterCount[forward]++;
+        RegisterThrustDirection(uid, component, shuttle, forward, component.Thrust);
+        if (component.ReverseThrustMultiplier > 0f)
+            RegisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * component.ReverseThrustMultiplier);
+    }
 
-        foreach (var dir in new[]
-                     { Direction.South, Direction.East, Direction.North, Direction.West })
+    private void UnregisterLinearThruster(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int forward)
+    {
+        shuttle.ForwardThrusterCount[forward]--;
+        UnregisterThrustDirection(uid, component, shuttle, forward, component.Thrust);
+        if (component.ReverseThrustMultiplier > 0f)
+            UnregisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * component.ReverseThrustMultiplier);
+    }
+
+    private void RegisterThrustDirection(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int index, float thrust)
+    {
+        var direction = (DirectionFlag)(1 << index);
+        shuttle.LinearThrust[index] += thrust;
+        DebugTools.Assert(!shuttle.LinearThrusters[index].Contains(uid));
+        shuttle.LinearThrusters[index].Add(uid);
+        SetLinearFiringDirection(uid, component, direction, (shuttle.ThrustDirections & direction) != 0);
+    }
+
+    private void UnregisterThrustDirection(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int index, float thrust)
+    {
+        shuttle.LinearThrust[index] -= thrust;
+        DebugTools.Assert(shuttle.LinearThrusters[index].Contains(uid));
+        shuttle.LinearThrusters[index].Remove(uid);
+        if (shuttle.LinearThrusters[index].Count == 0)
+            shuttle.LinearThrust[index] = 0f;
+        SetLinearFiringDirection(uid, component, (DirectionFlag)(1 << index), false);
+    }
+
+    /// <summary>
+    /// Refreshes the thrust-weighted center for each movement direction.
+    /// </summary>
+    private void RefreshCenter(ShuttleComponent shuttle)
+    {
+        for (var index = 0; index < shuttle.LinearThrusters.Length; index++)
         {
-            var index = (int)dir / 2;
-            var pop = shuttle.LinearThrusters[index];
-            var totalThrust = 0f;
-
-            foreach (var ent in pop)
+            var weightedCenter = Vector2.Zero;
+            foreach (var ent in shuttle.LinearThrusters[index])
             {
                 if (!_thrusterQuery.TryGetComponent(ent, out var thruster) || !TryComp(ent, out TransformComponent? xform))
                     continue;
 
-                center += xform.LocalPosition * thruster.Thrust;
-                totalThrust += thruster.Thrust;
+                var forward = (int)xform.LocalRotation.GetCardinalDir() / 2;
+                var thrust = index == forward ? thruster.Thrust : thruster.Thrust * thruster.ReverseThrustMultiplier;
+                weightedCenter += xform.LocalPosition * thrust;
             }
 
-            center /= pop.Count * totalThrust;
-            shuttle.CenterOfThrust[index] = center;
+            var totalThrust = shuttle.LinearThrust[index];
+            shuttle.CenterOfThrust[index] = totalThrust > 0f ? weightedCenter / totalThrust : Vector2.Zero;
         }
     }
 
     public void DisableThruster(EntityUid uid, ThrusterComponent component, TransformComponent? xform = null, Angle? angle = null)
     {
         if (!Resolve(uid, ref xform)) return;
-        DisableThruster(uid, component, xform.GridUid, xform);
+        DisableThruster(uid, component, xform.GridUid, xform, angle);
     }
 
     /// <summary>
@@ -423,9 +448,7 @@ public sealed partial class ThrusterSystem : EntitySystem
                 angle ??= xform.LocalRotation;
                 var direction = (int)angle.Value.GetCardinalDir() / 2;
 
-                shuttleComponent.LinearThrust[direction] -= component.Thrust;
-                DebugTools.Assert(shuttleComponent.LinearThrusters[direction].Contains(uid));
-                shuttleComponent.LinearThrusters[direction].Remove(uid);
+                UnregisterLinearThruster(uid, component, shuttleComponent, direction);
                 break;
             case ThrusterType.Angular:
                 shuttleComponent.AngularThrust -= component.Thrust * GetInertiaThresholdScale((uid, component), xform);
@@ -454,7 +477,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         }
 
         component.Colliding.Clear();
-        RefreshCenter(uid, shuttleComponent);
+        RefreshCenter(shuttleComponent);
         UpdatePowerLoad((uid, component));
     }
 
@@ -550,9 +573,7 @@ public sealed partial class ThrusterSystem : EntitySystem
             if (!_thrusterQuery.TryGetComponent(uid, out var comp))
                 continue;
 
-            comp.Firing = true;
-            _appearanceQuery.TryGetComponent(uid, out var appearance);
-            _appearance.SetData(uid, ThrusterVisualState.Thrusting, true, appearance);
+            SetLinearFiringDirection(uid, comp, direction, true);
         }
     }
 
@@ -573,10 +594,24 @@ public sealed partial class ThrusterSystem : EntitySystem
             if (!_thrusterQuery.TryGetComponent(uid, out var comp))
                 continue;
 
-            _appearanceQuery.TryGetComponent(uid, out var appearance);
-            comp.Firing = false;
-            _appearance.SetData(uid, ThrusterVisualState.Thrusting, false, appearance);
+            SetLinearFiringDirection(uid, comp, direction, false);
         }
+    }
+
+    private void SetLinearFiringDirection(EntityUid uid, ThrusterComponent component, DirectionFlag direction, bool firing)
+    {
+        if (firing)
+            component.FiringDirections |= direction;
+        else
+            component.FiringDirections &= ~direction;
+
+        var active = component.FiringDirections != DirectionFlag.None;
+        if (component.Firing == active)
+            return;
+
+        component.Firing = active;
+        _appearanceQuery.TryGetComponent(uid, out var appearance);
+        _appearance.SetData(uid, ThrusterVisualState.Thrusting, active, appearance);
     }
 
     public void DisableLinearThrusters(ShuttleComponent component)

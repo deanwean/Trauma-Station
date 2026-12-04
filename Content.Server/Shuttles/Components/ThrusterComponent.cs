@@ -32,6 +32,14 @@ namespace Content.Server.Shuttles.Components
         public float Thrust = 160000f;
 
         /// <summary>
+        /// Fraction of normal thrust available in the opposite direction.
+        /// </summary>
+        [DataField]
+        public float ReverseThrustMultiplier;
+
+        public DirectionFlag FiringDirections;
+
+        /// <summary>
         /// Throttles the influence of gyroscopes on small shuttles. The default value is roughly half the inertia of the standard 4-door cargo shuttle.
         /// </summary>
         [DataField]

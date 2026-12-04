@@ -25,8 +25,11 @@ public sealed partial class CargoSystem
 
     private void OnWithdrawFunds(Entity<CargoOrderConsoleComponent> ent, ref CargoConsoleWithdrawFundsMessage args)
     {
-        if (IsFreelancerConsole(ent))
+        if (TryComp<StationBankAccountComponent>(ent, out var localBank) && localBank.Independent)
+        {
+            WithdrawFreelancerCash(ent, localBank, args);
             return;
+        }
 
         if (_station.GetOwningStation(ent) is not { } station ||
             !TryComp<StationBankAccountComponent>(station, out var bank))

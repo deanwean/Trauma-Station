@@ -153,6 +153,7 @@
 - type: entity
   id: ThrusterExtraLarge
   name: extra-large thruster
+  description: A shuttle thruster with a lower-powered reverse mode for braking and maneuvering.
   suffix: 5x5, 20 kW
   parent: ThrusterLarge
   placement:
@@ -176,6 +177,7 @@
     powerLoad: 20000
   - type: Thruster
     thrust: 5120000
+    reverseThrustMultiplier: 0.5
     basePowerLoad: 20000
     inertiaThreshold: 1
     burnShape: ["-2,0.5","-0.75,3.25","0.75,3.25","2,0.5"]
@@ -286,6 +288,64 @@
     damageContainer: StructuralInorganic
   - type: StaticPrice
     price: 250 # Trauma - Was 2000
+
+- type: entity
+  id: GyroscopeLarge
+  parent: Gyroscope
+  name: large gyroscope
+  description: A high-torque gyroscope for turning large shuttles.
+  suffix: 2x2, 6 kW
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,1.45,1.45"
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    offset: 0.5,0.5
+    layers:
+    - state: base
+      scale: 2,2
+      map: ["enum.ThrusterVisualLayers.Base"]
+    - state: thrust
+      scale: 2,2
+      map: ["enum.ThrusterVisualLayers.ThrustOn"]
+      shader: unshaded
+      visible: false
+    - state: thrust_burn
+      scale: 2,2
+      map: ["enum.ThrusterVisualLayers.Thrusting"]
+      visible: false
+    - state: thrust_burn_unshaded
+      scale: 2,2
+      map: ["enum.ThrusterVisualLayers.ThrustingUnshaded"]
+      shader: unshaded
+      visible: false
+  - type: ApcPowerReceiver
+    powerLoad: 6000
+  - type: Thruster
+    thrust: 12800000
+    basePowerLoad: 6000
+    inertiaThreshold: 3400000
+  - type: Machine
+    board: GyroscopeLargeMachineCircuitboard
+
+- type: entity
+  id: GyroscopeLargeMachineCircuitboard
+  parent: GyroscopeMachineCircuitboard
+  name: large gyroscope machine board
+  components:
+  - type: MachineBoard
+    prototype: GyroscopeLarge
+    stackRequirements:
+      Manipulator: 12
+      Glass: 8
 
 - type: entity
   id: GyroscopeUnanchored

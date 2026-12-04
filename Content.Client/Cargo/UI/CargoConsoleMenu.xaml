@@ -174,7 +174,7 @@
                   <RichTextLabel Name="TransferLimitLabel" Margin="0 0 15 0"/>
                   <RichTextLabel Name="UnlimitedNotifier" Text="{Loc 'cargo-console-menu-account-action-transfer-limit-unlimited-notifier'}"/>
               </BoxContainer>
-              <BoxContainer Orientation="Horizontal">
+              <BoxContainer Name="AccountActionOptions" Orientation="Horizontal">
                   <RichTextLabel Text="{Loc 'cargo-console-menu-account-action-select'}" Margin="0 0 10 0"/>
                   <OptionButton Name="ActionOptions"/>
               </BoxContainer>

@@ -2,9 +2,11 @@
 
 using Content.Server.Construction;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Cargo.Systems;
@@ -42,6 +44,23 @@ public sealed partial class CargoSystem
         UpdateBankAccount((uid, bank), cash.Count, console.Account);
         _audio.PlayPvs(ApproveSound, uid);
         args.Handled = true;
+    }
+
+    private void WithdrawFreelancerCash(Entity<CargoOrderConsoleComponent> ent, StationBankAccountComponent bank,
+        CargoConsoleWithdrawFundsMessage args)
+    {
+        if (args.Account != null || args.Amount <= 0 || TerminatingOrDeleted(ent.Owner) ||
+            args.Amount > GetBalanceFromAccount((ent, bank), ent.Comp.Account) ||
+            !TryGetFreelancerCashCoordinates(ent, out var coordinates))
+            return;
+
+        if (!TryAdjustBankAccount((ent, bank), ent.Comp.Account, -args.Amount))
+            return;
+
+        _stack.SpawnMultipleAtPosition(FreelancerCashType, args.Amount, coordinates);
+        _audio.PlayPvs(ApproveSound, ent);
+        _adminLogger.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(args.Actor):player} withdrew {args.Amount} spesos from {ToPrettyString(ent):entity}");
     }
 
     private void OnFreelancerConsoleChanged(EntityUid uid, CargoOrderConsoleComponent console, ConstructionChangeEntityEvent args)
@@ -92,14 +111,15 @@ public sealed partial class CargoSystem
 
     private void DropFreelancerCash(EntityUid uid, int cash)
     {
-        if (cash <= 0)
-            return;
+        if (cash > 0 && TryGetFreelancerCashCoordinates(uid, out var coordinates))
+            _stack.SpawnMultipleAtPosition(FreelancerCashType, cash, coordinates);
+    }
 
+    private bool TryGetFreelancerCashCoordinates(EntityUid uid, out EntityCoordinates coordinates)
+    {
         var xform = Transform(uid);
-        if (xform.MapUid == null || TerminatingOrDeleted(xform.ParentUid) || TerminatingOrDeleted(xform.MapUid))
-            return;
-
-        _stack.SpawnMultipleAtPosition(FreelancerCashType, cash, xform.Coordinates);
+        coordinates = xform.Coordinates;
+        return xform.MapUid != null && !TerminatingOrDeleted(xform.ParentUid) && !TerminatingOrDeleted(xform.MapUid);
     }
 }
 
