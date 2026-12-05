@@ -5392,6 +5392,9 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 8.5,7.5
+    - type: NuclearReactor
+      prefab: CruiserSteamCore
+      controlRodInsertion: 0.2
 - proto: PartRodMetal
   entities:
   - uid: 691
@@ -6242,6 +6245,9 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 8.5,3.5
+    - type: Turbine
+      flowRate: 500
+      statorLoad: 5000
 - proto: UndeterminedVoidsuitSecurity
   entities:
   - uid: 825

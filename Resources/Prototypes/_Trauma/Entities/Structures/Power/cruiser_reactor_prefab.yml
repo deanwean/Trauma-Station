@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: nuclearReactorPrefab
+  id: CruiserSteamCore
+  parts:
+    0,0: SteelReactorGasChannel
+    0,2: SteelReactorGasChannel
+    0,4: SteelReactorGasChannel
+    2,0: SteelReactorGasChannel
+    2,4: SteelReactorGasChannel
+    4,0: SteelReactorGasChannel
+    4,2: SteelReactorGasChannel
+    4,4: SteelReactorGasChannel
+
+    0,1: SteelReactorHeatExchanger
+    0,3: SteelReactorHeatExchanger
+    1,0: SteelReactorHeatExchanger
+    1,4: SteelReactorHeatExchanger
+    3,0: SteelReactorHeatExchanger
+    3,4: SteelReactorHeatExchanger
+    4,1: SteelReactorHeatExchanger
+    4,3: SteelReactorHeatExchanger
+
+    1,2: BohrumReactorReflector
+    2,1: BohrumReactorReflector
+    2,3: BohrumReactorReflector
+    3,2: BohrumReactorReflector
+
+    1,1: UraniumReactorFuelRod
+    1,3: UraniumReactorFuelRod
+    2,2: UraniumReactorFuelRod
+    3,1: UraniumReactorFuelRod
+    3,3: UraniumReactorFuelRod
