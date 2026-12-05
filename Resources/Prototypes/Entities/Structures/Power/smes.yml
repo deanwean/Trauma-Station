@@ -192,7 +192,7 @@
   components:
   - type: Sprite
     layers:
-    - state: industrialsmes-static
+    - state: industrialsmes
     - map: [ "enum.SmesVisualLayers.Charge" ]
       state: smes-og1
       shader: unshaded
@@ -204,7 +204,7 @@
       state: smes-op1
       shader: unshaded
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: advancedsmes-open
+      state: industrialsmes-open
   - type: Machine
     board: SMESIndustrialMachineCircuitboard
   - type: Battery

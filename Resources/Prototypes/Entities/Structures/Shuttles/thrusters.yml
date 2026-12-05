@@ -308,6 +308,9 @@
         layer:
         - MachineLayer
   - type: Sprite
+    sprite: _Trauma/Structures/Shuttles/gyroscope_large.rsi
+    # The offset must rotate with the fixture and placement preview.
+    snapCardinals: false
     offset: 0.5,0.5
     layers:
     - state: base
