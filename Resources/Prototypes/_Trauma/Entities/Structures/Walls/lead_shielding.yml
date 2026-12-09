@@ -9,6 +9,7 @@
   components:
   - type: LeadShielding
   - type: Sprite
+    drawdepth: WallTops
     sprite: _Trauma/Structures/Walls/lead_shielding.rsi
   - type: Construction
     graph: LeadShielding
