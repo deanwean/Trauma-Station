@@ -7,6 +7,18 @@ public sealed partial class ShuttleComponent
     [DataField]
     public InertiaDampeningMode Mode;
 
+    /// <summary>Carries the full mobile docking formation when this ship initiates FTL.</summary>
+    [DataField]
+    public bool DockedFTLCarrier;
+
+    /// <summary>Requires a ship to opt in before contributing thrust or helm inputs to this grid.</summary>
+    [DataField]
+    public bool RestrictDockedPropulsion;
+
+    /// <summary>Allows this ship to fly in a formation with a grid that restricts propulsion sharing.</summary>
+    [DataField]
+    public bool AllowRestrictedDockedPropulsion;
+
     /// <summary>
     /// Contains info about BodyModifiers for all Dampening modes.
     /// </summary>

@@ -37,6 +37,13 @@ public sealed partial class ShuttleComponent : Component
     public readonly float[] LinearThrust = new float[4];
 
     /// <summary>
+    /// Forward-facing thrusters providing normal-speed thrust on each axis.
+    /// </summary>
+    public readonly int[] ForwardThrusterCount = new int[4];
+
+    public const float ReverseSpeedMultiplier = 0.5f;
+
+    /// <summary>
     /// The thrusters contributing to each direction for impulse.
     /// </summary>
     // No touchy

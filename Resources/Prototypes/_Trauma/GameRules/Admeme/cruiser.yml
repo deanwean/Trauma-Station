@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseUnknownShuttleRule
+  id: SpawnCruiser
+  name: Spawn Cruiser
+  components:
+  - type: StationEvent
+    weight: 0
+  - type: LoadMapRule
+    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/cruiser.yml

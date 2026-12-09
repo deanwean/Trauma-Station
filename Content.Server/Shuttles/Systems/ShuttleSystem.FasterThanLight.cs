@@ -259,7 +259,8 @@ public sealed partial class ShuttleSystem
         Angle angle,
         float? startupTime = null,
         float? hyperspaceTime = null,
-        string? priorityTag = null)
+        string? priorityTag = null,
+        HashSet<EntityUid>? dockedFormation = null)
     {
         if (!coordinates.IsValid(EntityManager) || !double.IsFinite(angle.Theta))
         {
@@ -267,7 +268,7 @@ public sealed partial class ShuttleSystem
             return;
         }
 
-        if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
+        if (!TrySetupFTL(shuttleUid, component, out var hyperspace, dockedFormation))
             return;
 
         startupTime ??= DefaultStartupTime;
@@ -281,6 +282,7 @@ public sealed partial class ShuttleSystem
         hyperspace.TargetCoordinates = coordinates;
         hyperspace.TargetAngle = angle;
         hyperspace.PriorityTag = priorityTag;
+        SyncDockedFTL(shuttleUid, hyperspace);
 
         _console.RefreshShuttleConsoles(shuttleUid);
 
@@ -337,7 +339,8 @@ public sealed partial class ShuttleSystem
         }
     }
 
-    private bool TrySetupFTL(EntityUid uid, ShuttleComponent shuttle, [NotNullWhen(true)] out FTLComponent? component)
+    private bool TrySetupFTL(EntityUid uid, ShuttleComponent shuttle, [NotNullWhen(true)] out FTLComponent? component,
+        HashSet<EntityUid>? dockedFormation = null)
     {
         component = null;
 
@@ -347,10 +350,21 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
+        if (shuttle.DockedFTLCarrier)
+            dockedFormation ??= GetDockedFTLFormation(uid, carrier: true);
+
+        if (dockedFormation is { Count: > 1 } &&
+            (!GetDockedFTLFormation(uid, shuttle.DockedFTLCarrier).SetEquals(dockedFormation) ||
+             !CanCarryDockedFormation(uid, dockedFormation, shuttle.DockedFTLCarrier)))
+            return false;
+
         _thruster.DisableLinearThrusters(shuttle);
         _thruster.EnableLinearThrustDirection(shuttle, shuttle.FtlForward.AsFlag());
         _thruster.SetAngularThrustVisualState(shuttle, false);
-        _dockSystem.UndockDocks(uid);
+        if (dockedFormation is { Count: > 1 })
+            SetupDockedFTL(uid, dockedFormation);
+        else
+            _dockSystem.UndockDocks(uid);
 
         component = AddComp<FTLComponent>(uid);
         component.State = FTLState.Starting;
@@ -382,7 +396,7 @@ public sealed partial class ShuttleSystem
         var direction = entity.Comp2.FtlForward;
         var forward = direction.ToVec();
         var across = new Vector2(forward.Y, -forward.X);
-        var bounds = grid.LocalAABB;
+        var bounds = CaptureDockedFTLBounds(uid, grid.LocalAABB);
         var laneWidth = MathF.Abs(across.X) * bounds.Width + MathF.Abs(across.Y) * bounds.Height;
         var ftlMap = EnsureFTLMap(direction);
         var body = _physicsQuery.GetComponent(entity);
@@ -418,7 +432,9 @@ public sealed partial class ShuttleSystem
         _physics.SetLinearVelocity(uid, forward * 20f, body: body);
         _physics.SetAngularVelocity(uid, 0f, body: body);
 
-        _dockSystem.SetDockBolts(uid, true);
+        MoveDockedFTLPassengers(uid, ftlStart, Angle.Zero, forward * 20f, departing: true);
+        SyncDockedFTL(uid, comp);
+        SetFTLDockBolts(uid, true);
         _console.RefreshShuttleConsoles(uid);
 
         var ev = new FTLStartedEvent(uid, comp.TargetCoordinates, fromMapUid, fromMatrix, fromRotation);
@@ -439,6 +455,7 @@ public sealed partial class ShuttleSystem
         var comp = entity.Comp1;
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, DefaultArrivalTime);
         comp.State = FTLState.Arriving;
+        SyncDockedFTL(entity.Owner, comp);
 
         if (entity.Comp1.VisualizerProto != null)
         {
@@ -467,7 +484,7 @@ public sealed partial class ShuttleSystem
         var body = _physicsQuery.GetComponent(uid);
         var comp = entity.Comp1;
         DoTheDinosaur(xform);
-        _dockSystem.SetDockBolts(entity, false);
+        SetFTLDockBolts(uid, false);
 
         _physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
         _physics.SetAngularVelocity(uid, 0f, body: body);
@@ -479,7 +496,15 @@ public sealed partial class ShuttleSystem
         QueueDel(entity.Comp1.VisualizerEntity);
         entity.Comp1.VisualizerEntity = null;
 
-        if (!Exists(entity.Comp1.TargetCoordinates.EntityId))
+        if (TryComp<DockedFTLGroupComponent>(uid, out var group))
+        {
+            if (!TryArriveDockedFTL(uid, group, comp, out mapId))
+            {
+                comp.StateTime = StartEndTime.FromCurTime(_gameTiming, TimeSpan.FromSeconds(3));
+                return;
+            }
+        }
+        else if (!Exists(entity.Comp1.TargetCoordinates.EntityId))
         {
             // Get a list of maps
             var maps = EntityQuery<MapComponent, FTLDestinationComponent>()
@@ -552,6 +577,7 @@ public sealed partial class ShuttleSystem
                 ? ArrivalsFTLCooldown
                 : FTLCooldown);
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, cooldown);
+        SyncDockedFTL(uid, comp);
         _console.RefreshShuttleConsoles(uid);
         _mapSystem.SetPaused(mapId, false);
         Smimsh(uid, xform: xform);
@@ -573,7 +599,7 @@ public sealed partial class ShuttleSystem
 
         while (query.MoveNext(out var uid, out var comp, out var shuttle))
         {
-            if (curTime < comp.StateTime.End)
+            if (curTime < comp.StateTime.End || HasComp<DockedFTLPassengerComponent>(uid))
                 continue;
 
             var entity = (uid, comp, shuttle);

@@ -15,8 +15,6 @@ public sealed partial class CargoSystem
 {
     [Dependency] private AlertLevelSystem _alertLevel = default!;
 
-    private List<(string, NetEntity)> _dests = new();
-
     /// <summary>
     /// Check that the user has the account's approve access.
     /// Does nothing when emagged with an access breaker or for access-ignoring consoles.
@@ -47,7 +45,7 @@ public sealed partial class CargoSystem
 
     public List<(string, NetEntity)> GetDestinations(EntityUid console)
     {
-        _dests.Clear();
+        var destinations = new List<(string, NetEntity)>();
         var map = Transform(console).MapID;
 
         var atsQuery = EntityQueryEnumerator<TradeStationComponent, TransformComponent>();
@@ -57,8 +55,11 @@ public sealed partial class CargoSystem
                 continue;
 
             var meta = MetaData(uid);
-            _dests.Add((Name(uid, meta), GetNetEntity(uid, meta)));
+            destinations.Add((Name(uid, meta), GetNetEntity(uid, meta)));
         }
+
+        if (IsFreelancerConsole(console))
+            return destinations;
 
         var query = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
@@ -67,9 +68,9 @@ public sealed partial class CargoSystem
                 continue;
 
             var meta = MetaData(uid);
-            _dests.Add((Name(uid, meta), GetNetEntity(uid, meta)));
+            destinations.Add((Name(uid, meta), GetNetEntity(uid, meta)));
         }
 
-        return _dests;
+        return destinations;
     }
 }

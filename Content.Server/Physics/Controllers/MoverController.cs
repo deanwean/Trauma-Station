@@ -347,22 +347,22 @@ public sealed partial class MoverController : SharedMoverController
     /// </summary>
     private Vector2 ObtainMaxVel(Vector2 vel, ShuttleComponent shuttle)
     {
-        if (vel.Length() == 0f)
+        if (vel == Vector2.Zero)
             return Vector2.Zero;
 
-        // this math could PROBABLY be simplified for performance
-        // probably
-        //             __________________________________
-        //            / /    __   __ \2   /    __   __ \2
-        // O = I : _ /  |I * | 1/H | |  + |I * |  0  | |
-        //          V   \    |_ 0 _| /    \    |_1/V_| /
+        var horizontal = vel.X > 0f ? 1 : 3;
+        var vertical = vel.Y > 0f ? 2 : 0;
+        var scaledVelocity = new Vector2(vel.X / GetShuttleSpeedScale(shuttle, horizontal),
+            vel.Y / GetShuttleSpeedScale(shuttle, vertical));
+        return vel * (shuttle.BaseMaxLinearVelocity / scaledVelocity.Length());
+    }
 
-        var horizIndex = vel.X > 0 ? 1 : 3; // east else west
-        var vertIndex = vel.Y > 0 ? 2 : 0; // north else south
-        var horizComp = vel.X != 0 ? MathF.Pow(Vector2.Dot(vel, new (shuttle.LinearThrust[horizIndex] / shuttle.LinearThrust[horizIndex], 0f)), 2) : 0;
-        var vertComp = vel.Y != 0 ? MathF.Pow(Vector2.Dot(vel, new (0f, shuttle.LinearThrust[vertIndex] / shuttle.LinearThrust[vertIndex])), 2) : 0;
-
-        return shuttle.BaseMaxLinearVelocity * vel * MathF.ReciprocalSqrtEstimate(horizComp + vertComp);
+    private static float GetShuttleSpeedScale(ShuttleComponent shuttle, int index)
+    {
+        // A direction driven only by reverse thrust has a lower speed limit.
+        return shuttle.ForwardThrusterCount[index] == 0 && shuttle.LinearThrust[index] > 0f
+            ? ShuttleComponent.ReverseSpeedMultiplier
+            : 1f;
     }
 
     private void HandleShuttleMovement(float frameTime)
@@ -408,12 +408,13 @@ public sealed partial class MoverController : SharedMoverController
         }
 
         _shuttlePilots = newPilots;
+        HandleDockedShuttleMovement(frameTime);
 
         // Collate all of the linear / angular velocites for a shuttle
         // then do the movement input once for it.
         foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
         {
-            if (Paused(shuttleUid) || CanPilot(shuttleUid) || !PhysicsQuery.TryComp(shuttleUid, out var body))
+            if (_dockedPiloted.Contains(shuttleUid) || Paused(shuttleUid) || CanPilot(shuttleUid) || !PhysicsQuery.TryComp(shuttleUid, out var body))
                 continue;
 
             var shuttleNorthAngle = TransformSystem.GetWorldRotation(shuttleUid, XformQuery);

@@ -85,7 +85,8 @@ namespace Content.Client.Cargo.UI
                     !_entityManager.TryGetComponent<StationBankAccountComponent>(_station, out var bank))
                     return true;
 
-                return val >= 0 && val <= (int) (console.TransferLimit * bank.Accounts[console.Account]);
+                var balance = _cargoSystem.GetBalanceFromAccount((_station.Value, bank), console.Account);
+                return val >= 0 && val <= GetWithdrawalLimit(console, balance);
             };
 
             AccountActionButton.OnPressed += _ =>
@@ -281,6 +282,12 @@ namespace Content.Client.Cargo.UI
             var i = 0;
             ActionOptions.Clear();
             ActionOptions.AddItem(Loc.GetString("cargo-console-menu-account-action-option-withdraw"), i);
+            if (_station == _owner)
+            {
+                ActionOptions.SelectId(i);
+                return;
+            }
+
             i++;
             foreach (var account in bank.Accounts.Keys)
             {
@@ -298,7 +305,18 @@ namespace Content.Client.Cargo.UI
         public void UpdateStation(EntityUid station)
         {
             _station = station;
+            var freelancer = station == _owner;
+            PointsLabel.ToolTip = freelancer ? Loc.GetString("freelancer-account-deposit") : null;
+            AccountActionOptions.Visible = !freelancer;
+            AccountLimitToggleButton.Visible = !freelancer;
+            TransferLimitLabel.Visible = !freelancer;
+            AccountActionButton.Text = Loc.GetString(freelancer
+                ? "cargo-console-menu-account-action-option-withdraw"
+                : "cargo-console-menu-account-action-button");
         }
+
+        private int GetWithdrawalLimit(CargoOrderConsoleComponent console, int balance)
+            => _station == _owner ? balance : (int) (balance * console.TransferLimit);
 
         protected override void FrameUpdate(FrameEventArgs args)
         {
@@ -313,12 +331,13 @@ namespace Content.Client.Cargo.UI
 
             var balance = _cargoSystem.GetBalanceFromAccount((_station.Value, bankAccount), orderConsole.Account);
             PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
+            var withdrawalLimit = GetWithdrawalLimit(orderConsole, balance);
             TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit",
-                ("limit", (int) (balance * orderConsole.TransferLimit)));
+                ("limit", withdrawalLimit));
 
-            UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;
+            UnlimitedNotifier.Visible = _station != _owner && orderConsole.TransferUnbounded;
             AccountActionButton.Disabled = TransferSpinBox.Value <= 0 ||
-                                           TransferSpinBox.Value > bankAccount.Accounts[orderConsole.Account] * orderConsole.TransferLimit ||
+                                           TransferSpinBox.Value > withdrawalLimit ||
                                            _timing.CurTime < orderConsole.NextAccountActionTime;
 
             RightPart.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;

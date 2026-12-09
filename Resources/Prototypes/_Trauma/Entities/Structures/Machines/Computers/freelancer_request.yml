@@ -1,0 +1,64 @@
+- type: entity
+  parent: BaseComputer
+  id: FreelancerRequestComputer
+  name: freelancer request computer
+  description: An independent supply terminal. Deposit physical spesos to buy supplies for pickup at ATS.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _Trauma/Structures/Machines/freelancer_request.rsi
+      state: screen
+    - map: ["computerLayerKeys"]
+      state: generic_keys
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      state: generic_panel_open
+  - type: Computer
+    board: FreelancerRequestComputerCircuitboard
+  - type: CargoOrderConsole
+    account: Freelancer
+    ignoreAccess: true
+    allowedGroups: [market]
+  - type: StationBankAccount
+    independent: true
+    primaryAccount: Freelancer
+    accounts:
+      Freelancer: 0
+    revenueDistribution: {}
+    increasePerSecond: 0
+  - type: StationCargoOrderDatabase
+    orders:
+      Freelancer: []
+  - type: ActivatableUI
+    key: enum.CargoConsoleUiKey.Orders
+  - type: UserInterface
+    interfaces:
+      enum.CargoConsoleUiKey.Orders:
+        type: CargoOrderConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: FreelancerRequestComputerCircuitboard
+  name: freelancer request computer board
+  description: A printed circuit board for a freelancer request computer.
+  components:
+  - type: Sprite
+    sprite: _Trauma/Structures/Machines/freelancer_request.rsi
+    state: board
+  - type: ComputerBoard
+    prototype: FreelancerRequestComputer
+
+- type: cargoAccount
+  id: Freelancer
+  name: freelancer-account-name
+  code: freelancer-account-code
+  color: "#71cbb1"
+  radioChannel: Supply
+  acquisitionSlip: PaperAcquisitionSlipCargo
+  approveAccess: Cargo

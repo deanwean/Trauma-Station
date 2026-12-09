@@ -30,7 +30,7 @@ public sealed class CargoOrderDestinationSystem : EntitySystem
     {
         if (args.Destination == ent.Comp.Destination ||
             // no storing bad entities, currently only telepads can be used
-            GetEntity(args.Destination) is {} dest && !ValidDest(dest))
+            GetEntity(args.Destination) is {} dest && !ValidDest(ent, dest))
             return;
 
         ent.Comp.Destination = args.Destination;
@@ -41,7 +41,7 @@ public sealed class CargoOrderDestinationSystem : EntitySystem
     {
         var map = Transform(console).MapID;
         var telepadQuery = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
-        while (telepadQuery.MoveNext(out var uid, out _, out var xform))
+        while (!UsesIndependentAccount(console) && telepadQuery.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapID == map)
                 return uid;
@@ -58,6 +58,10 @@ public sealed class CargoOrderDestinationSystem : EntitySystem
         return null;
     }
 
-    private bool ValidDest(EntityUid uid)
-        => HasComp<CargoTelepadComponent>(uid) || HasComp<TradeStationComponent>(uid);
+    private bool ValidDest(EntityUid owner, EntityUid destination)
+        => HasComp<TradeStationComponent>(destination) ||
+           (!UsesIndependentAccount(owner) && HasComp<CargoTelepadComponent>(destination));
+
+    private bool UsesIndependentAccount(EntityUid uid)
+        => TryComp<StationBankAccountComponent>(uid, out var bank) && bank.Independent;
 }
