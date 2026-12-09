@@ -13,6 +13,8 @@ public sealed partial class DockingComponent : SharedDockingComponent
     [ViewVariables]
     public Joint? DockJoint;
 
+    public Joint? StabilizerJoint;
+
     [DataField]
     public string? DockJointId;
 

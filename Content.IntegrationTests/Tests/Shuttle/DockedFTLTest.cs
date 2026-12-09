@@ -161,6 +161,10 @@ public sealed class DockedFTLTest : GameTest
             var joint = Dock(leadDock).DockJoint;
             Assert.That(ents.GetComponent<JointComponent>(lead).GetJoints[joint.ID], Is.SameAs(joint));
             Assert.That(ents.GetComponent<JointComponent>(passenger).GetJoints[joint.ID], Is.SameAs(joint));
+            var stabilizer = Dock(leadDock).StabilizerJoint;
+            Assert.That(stabilizer, Is.Not.Null);
+            Assert.That(ents.GetComponent<JointComponent>(lead).GetJoints[stabilizer.ID], Is.SameAs(stabilizer));
+            Assert.That(ents.GetComponent<JointComponent>(passenger).GetJoints[stabilizer.ID], Is.SameAs(stabilizer));
             var leadBody = ents.GetComponent<PhysicsComponent>(lead);
             var passengerBody = ents.GetComponent<PhysicsComponent>(passenger);
             Assert.That(Vector2.Distance(leadBody.LinearVelocity, passengerBody.LinearVelocity), Is.LessThan(0.1f));

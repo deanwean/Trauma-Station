@@ -118,6 +118,7 @@ public sealed partial class MoverController
         var velocity = Vector2.Zero;
         var speedLimit = float.MaxValue;
         var torqueCapacity = 0f;
+        var activeHelm = false;
         var restricted = _dockedBodies.Exists(ship => ship.Shuttle.RestrictDockedPropulsion);
 
         foreach (var ship in _dockedBodies)
@@ -134,6 +135,7 @@ public sealed partial class MoverController
             if (!_shuttlePilots.TryGetValue(ship.Uid, out var piloting))
                 continue;
 
+            activeHelm = true;
             foreach (var (_, pilot, _, console) in piloting.Item2)
             {
                 var (strafe, rotation, brakes) = GetPilotVelocityInput(pilot);
@@ -191,6 +193,11 @@ public sealed partial class MoverController
         }
 
         var torque = torqueCapacity * turn;
+        // A neutral helm holds zero yaw rate using the available gyros. It does not change the
+        // formation's heading directly or undo rotation imposed by a collision in one tick.
+        if (activeHelm && MathHelper.CloseTo(turn, 0f))
+            torque = Math.Clamp(-angularVelocity * inertia / frameTime, -torqueCapacity, torqueCapacity);
+
         if (braking)
         {
             // Brake along the actual motion, even if the two hulls have asymmetric thruster layouts.

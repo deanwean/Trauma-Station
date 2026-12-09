@@ -186,8 +186,11 @@ public sealed partial class DockingSystem : SharedDockingSystem
     {
         _pathfinding.RemovePortal(dockA.PathfindHandle);
 
+        if (dockA.StabilizerJoint != null)
+            _jointSystem.RemoveJoint(dockA.StabilizerJoint);
         if (dockA.DockJoint != null)
             _jointSystem.RemoveJoint(dockA.DockJoint);
+        dockA.StabilizerJoint = null;
 
         var dockBUid = dockA.DockedWith;
 
@@ -203,6 +206,7 @@ public sealed partial class DockingSystem : SharedDockingSystem
 
         dockB.DockedWith = null;
         dockB.DockJoint = null;
+        dockB.StabilizerJoint = null;
         dockB.DockJointId = null;
 
         dockA.DockJoint = null;
@@ -257,8 +261,8 @@ public sealed partial class DockingSystem : SharedDockingSystem
         var gridB = dockBXform.GridUid!.Value;
 
         // May not be possible if map or the likes.
-        if (HasComp<PhysicsComponent>(gridA) &&
-            HasComp<PhysicsComponent>(gridB))
+        if (!TryDockMobileShips(dockA, dockB, gridA, gridB, dockAXform, dockBXform) &&
+            HasComp<PhysicsComponent>(gridA) && HasComp<PhysicsComponent>(gridB))
         {
             SharedJointSystem.LinearStiffness(
                 2f,
