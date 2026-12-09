@@ -230,6 +230,9 @@ public sealed partial class DockingSystem : SharedDockingSystem
     /// Docks 2 ports together and assumes it is valid.
     /// </summary>
     public void Dock(Entity<DockingComponent> dockA, Entity<DockingComponent> dockB)
+        => Dock(dockA, dockB, jointOnly: false);
+
+    private void Dock(Entity<DockingComponent> dockA, Entity<DockingComponent> dockB, bool jointOnly)
     {
         var dockAUid = dockA.Owner;
         var dockBUid = dockB.Owner;
@@ -299,6 +302,9 @@ public sealed partial class DockingSystem : SharedDockingSystem
             dockB.Comp.DockJoint = joint;
             dockB.Comp.DockJointId = joint.ID;
         }
+
+        if (jointOnly)
+            return;
 
         dockA.Comp.DockedWith = dockBUid;
         dockB.Comp.DockedWith = dockAUid;
@@ -370,24 +376,45 @@ public sealed partial class DockingSystem : SharedDockingSystem
             door.ChangeAirtight = true;
     }
 
-    public void UndockDocks(EntityUid gridUid)
+    // Map changes clear physics joints, but the paired airlocks and their path portal remain connected.
+    public void RebuildDockJoints(EntityUid grid, IReadOnlySet<EntityUid> formation)
+    {
+        foreach (var dock in GetDocks(grid))
+        {
+            if (dock.Comp.DockedWith is { } other && _dockingQuery.TryComp(other, out var otherDock) &&
+                otherDock.DockedWith == dock.Owner && dock.Owner.GetHashCode() < other.GetHashCode() &&
+                Transform(other).GridUid is { } otherGrid && formation.Contains(otherGrid) &&
+                Transform(grid).MapID == Transform(otherGrid).MapID)
+                Dock(dock, (other, otherDock), jointOnly: true);
+        }
+    }
+
+    public void UndockDocks(EntityUid gridUid, IReadOnlySet<EntityUid>? keepDockedTo = null)
     {
         _dockingSet.Clear();
         _lookup.GetChildEntities(gridUid, _dockingSet);
 
         foreach (var dock in _dockingSet)
         {
+            if (keepDockedTo != null && dock.Comp.DockedWith is { } other &&
+                Transform(other).GridUid is { } partner && keepDockedTo.Contains(partner))
+                continue;
+
             Undock(dock);
         }
     }
 
-    public void SetDockBolts(EntityUid gridUid, bool enabled)
+    public void SetDockBolts(EntityUid gridUid, bool enabled, IReadOnlySet<EntityUid>? keepDockedTo = null)
     {
         _dockingBoltSet.Clear();
         _lookup.GetChildEntities(gridUid, _dockingBoltSet);
 
         foreach (var entity in _dockingBoltSet)
         {
+            if (keepDockedTo != null && entity.Comp1.DockedWith is { } other &&
+                Transform(other).GridUid is { } partner && keepDockedTo.Contains(partner))
+                continue;
+
             _doorSystem.TryClose(entity);
             _doorSystem.SetBoltsDown((entity.Owner, entity.Comp2), enabled);
         }
@@ -401,16 +428,20 @@ public sealed partial class DockingSystem : SharedDockingSystem
             return false;
         }
 
-        return true;
+        return !DockedFTLInProgress(Transform(dock.Owner).GridUid) &&
+            !DockedFTLInProgress(Transform(dock.Comp.DockedWith!.Value).GridUid);
     }
+
+    private bool DockedFTLInProgress(EntityUid? grid)
+        => HasComp<DockedFTLPassengerComponent>(grid) || HasComp<DockedFTLGroupComponent>(grid);
 
     /// <summary>
     /// Returns true if both docks can connect. Does not consider whether the shuttle allows it.
     /// </summary>
     public bool CanDock(Entity<DockingComponent> dockA, Entity<DockingComponent> dockB)
     {
-        if (dockA.Comp.DockedWith != null ||
-            dockB.Comp.DockedWith != null)
+        if (dockA.Comp.DockedWith != null || dockB.Comp.DockedWith != null ||
+            DockedFTLInProgress(Transform(dockA.Owner).GridUid) || DockedFTLInProgress(Transform(dockB.Owner).GridUid))
         {
             return false;
         }

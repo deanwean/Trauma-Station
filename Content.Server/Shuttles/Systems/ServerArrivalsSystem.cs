@@ -90,7 +90,7 @@ public sealed partial class ServerArrivalsSystem : ArrivalsSystem
         {
             while (query.MoveNext(out var uid, out var comp, out var shuttle, out var xform))
             {
-                if (comp.NextTransfer > curTime)
+                if (comp.NextTransfer > curTime || HasComp<DockedFTLPassengerComponent>(uid))
                     continue;
 
                 var tripTime = _shuttles.DefaultTravelTime + _shuttles.DefaultStartupTime;

@@ -112,9 +112,25 @@ public sealed partial class EmergencyShuttleSystem
         UpdateConsoleState(uid, component);
     }
 
+    private bool HasEscortedEmergencyShuttle()
+    {
+        var query = AllEntityQuery<StationEmergencyShuttleComponent>();
+        while (query.MoveNext(out _, out var shuttle))
+        {
+            if (HasComp<DockedFTLPassengerComponent>(shuttle.EmergencyShuttle))
+                return true;
+        }
+
+        return false;
+    }
+
     private void UpdateEmergencyConsole(float frameTime)
     {
         if (ConsoleAccumulator <= -TransitTime)
+            return;
+
+        if (!_launchedShuttles && ConsoleAccumulator - frameTime <= _shuttle.DefaultStartupTime &&
+            HasEscortedEmergencyShuttle())
             return;
 
         ConsoleAccumulator -= frameTime;
@@ -174,6 +190,7 @@ public sealed partial class EmergencyShuttleSystem
 
             if (!TryComp<StationCentcommComponent>(stationUid, out var centcomm) ||
                 Deleted(centcomm.Entity) ||
+                HasComp<DockedFTLPassengerComponent>(uid) ||
                 pod.LaunchTime == null ||
                 pod.LaunchTime > _timing.CurTime)
             {

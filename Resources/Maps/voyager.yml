@@ -355,6 +355,8 @@ entities:
     - type: SpreaderGrid
     - type: Shuttle
       ftlForward: East
+      dockedFTLCarrier: true
+      restrictDockedPropulsion: true
       dampingModifiers:
         Cruise: 0.0075
         Dampen: 0.25

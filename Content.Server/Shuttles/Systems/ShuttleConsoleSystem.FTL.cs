@@ -141,11 +141,6 @@ public sealed partial class ShuttleConsoleSystem
         List<ShuttleExclusionObject>? exclusions = null;
         GetExclusions(ref exclusions);
 
-        if (!_shuttle.FTLFree(shuttleUid.Value, targetCoordinates, targetAngle, exclusions))
-        {
-            return;
-        }
-
         if (!TryComp(shuttleUid.Value, out PhysicsComponent? shuttlePhysics))
         {
             return;
@@ -154,12 +149,16 @@ public sealed partial class ShuttleConsoleSystem
         // Client sends the "adjusted" coordinates and we adjust it back to get the actual transform coordinates.
         var adjustedCoordinates = targetCoordinates.Offset(targetAngle.RotateVec(-shuttlePhysics.LocalCenter));
 
+        if (!_shuttle.TryGetDockedFTLGroup(shuttleUid.Value, ent.Owner, adjustedCoordinates, targetAngle, targetMap, out var formation) ||
+            (formation == null && !_shuttle.FTLFree(shuttleUid.Value, targetCoordinates, targetAngle, exclusions)))
+            return;
+
         var tagEv = new FTLTagEvent();
         RaiseLocalEvent(shuttleUid.Value, ref tagEv);
 
         var ev = new ShuttleConsoleFTLTravelStartEvent(ent.Owner);
         RaiseLocalEvent(ref ev);
 
-        _shuttle.FTLToCoordinates(shuttleUid.Value, shuttleComp, adjustedCoordinates, targetAngle);
+        _shuttle.FTLToCoordinates(shuttleUid.Value, shuttleComp, adjustedCoordinates, targetAngle, dockedFormation: formation);
     }
 }

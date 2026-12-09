@@ -69,6 +69,7 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
         base.Initialize();
 
         InitializeFTL();
+        InitializeDockedFTL();
         InitializeGridFills();
         InitializeIFF();
         InitializeImpact();

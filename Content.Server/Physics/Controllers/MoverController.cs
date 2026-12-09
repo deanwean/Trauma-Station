@@ -408,12 +408,13 @@ public sealed partial class MoverController : SharedMoverController
         }
 
         _shuttlePilots = newPilots;
+        HandleDockedShuttleMovement(frameTime);
 
         // Collate all of the linear / angular velocites for a shuttle
         // then do the movement input once for it.
         foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
         {
-            if (Paused(shuttleUid) || CanPilot(shuttleUid) || !PhysicsQuery.TryComp(shuttleUid, out var body))
+            if (_dockedPiloted.Contains(shuttleUid) || Paused(shuttleUid) || CanPilot(shuttleUid) || !PhysicsQuery.TryComp(shuttleUid, out var body))
                 continue;
 
             var shuttleNorthAngle = TransformSystem.GetWorldRotation(shuttleUid, XformQuery);
