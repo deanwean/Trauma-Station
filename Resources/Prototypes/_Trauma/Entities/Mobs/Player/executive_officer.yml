@@ -22,12 +22,12 @@
     name: job-name-executive-officer
     description: ghost-role-information-executive-officer-description
   - type: CommandStaff
-  - type: Loadout
-    prototypes: [VisitorExecutiveOfficer]
-    roleLoadout: [RoleSurvivalExecutiveOfficer]
+  - type: AutoImplant
+    implants: [MindShieldImplant]
+  - type: AntagImmune
 
 - type: roleLoadout
-  id: RoleSurvivalExecutiveOfficer
+  id: JobExecutiveOfficer
   groups:
   - SurvivalSecurity
   - GroupSpeciesBreathToolSecurity
@@ -62,6 +62,7 @@
   name: job-name-executive-officer
   description: ghost-role-information-executive-officer-description
   playTimeTracker: JobExecutiveOfficer
+  startingGear: VisitorExecutiveOfficer
   setPreference: false
   icon: JobIconHeadOfPersonnel
   supervisors: job-supervisors-captain

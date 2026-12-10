@@ -274,6 +274,16 @@
     - type: RandomHumanoidSpawner
       settings: VisitorScientist
 
+- type: entity
+  id: RandomHumanoidVisitorRoboticist
+  name: visiting roboticist ghost role
+  components:
+    - type: Sprite
+      sprite: Markers/jobs.rsi
+      state: scientist
+    - type: RandomHumanoidSpawner
+      settings: VisitorRoboticist
+
 # Civilian
 
 - type: entity

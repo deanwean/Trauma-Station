@@ -1,10 +1,19 @@
+using System.Linq;
+using Content.Server.Ghost.Roles.Components;
 using Content.Server.Humanoid.Components;
 using Content.Server.RandomMetadata;
 using Content.Shared.Body;
+using Content.Shared.Clothing;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
+using Content.Shared.Roles;
+using Content.Shared.Station.Systems;
+using Content.Trauma.Common.Inventory;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Serialization.Manager;
 
 namespace Content.Server.Humanoid.Systems;
@@ -18,6 +27,10 @@ public sealed partial class RandomHumanoidSystem : EntitySystem
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private IRobustRandom _random = default!;
+
+    private const float VisitorCosmeticChance = 0.25f;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -54,9 +67,83 @@ public sealed partial class RandomHumanoidSystem : EntitySystem
 
         EntityManager.InitializeAndStartEntity(humanoid);
 
+        // Some visitor archetypes have no corresponding station job and still use their own gear.
+        if (prototype.UseJobLoadout &&
+            TryComp<GhostRoleComponent>(humanoid, out var ghostRole) &&
+            ghostRole.JobProto is { } jobId &&
+            ProtoMan.Resolve(jobId, out var job) &&
+            job.JobEntity == null)
+        {
+            if (!prototype.RandomizeName)
+                profile = profile.WithName(MetaData(humanoid).EntityName);
+
+            PrepareVisitorLoadout(job, profile);
+            return _stationSpawning.SpawnPlayerMob(coordinates, jobId, profile, station: null, entity: humanoid);
+        }
+
         _visualBody.ApplyProfileTo(humanoid, profile);
         _humanoidProfile.ApplyProfileTo(humanoid, profile);
 
         return humanoid;
+    }
+
+    private void PrepareVisitorLoadout(JobPrototype job, HumanoidCharacterProfile profile)
+    {
+        var loadoutId = LoadoutSystem.GetJobPrototype(job.ID);
+        if (!ProtoMan.TryIndex(loadoutId, out RoleLoadoutPrototype? role))
+            return;
+
+        var loadout = new RoleLoadout(loadoutId);
+        loadout.SetDefault(profile, null, ProtoMan, force: true);
+        ProtoMan.Resolve(job.StartingGear, out var startingGear);
+
+        foreach (var (groupId, selected) in loadout.SelectedLoadouts)
+        {
+            var group = ProtoMan.Index(groupId);
+            if (group.Hidden || group.MaxLimit != 1 || selected.Count > 1)
+                continue;
+
+            ProtoId<InventorySlotPrototype>? selectedSlot = null;
+            if (selected.Count == 1)
+            {
+                selectedSlot = GetCosmeticSlot(ProtoMan.Index(selected[0].Prototype));
+                if (selectedSlot == null)
+                    continue;
+            }
+
+            if (!_random.Prob(VisitorCosmeticChance))
+                continue;
+
+            var alternatives = new List<ProtoId<LoadoutPrototype>>();
+            foreach (var option in group.Loadouts)
+            {
+                var slot = GetCosmeticSlot(ProtoMan.Index(option));
+                if (slot is not { } cosmeticSlot ||
+                    (selectedSlot != null && cosmeticSlot != selectedSlot.Value) ||
+                    startingGear?.Equipment.ContainsKey(cosmeticSlot) == true ||
+                    (selected.Count == 1 && option == selected[0].Prototype))
+                    continue;
+
+                alternatives.Add(option);
+            }
+
+            if (alternatives.Count == 0)
+                continue;
+
+            selected.Clear();
+            loadout.AddLoadout(groupId, _random.Pick(alternatives), ProtoMan);
+        }
+
+        profile.SetLoadout(loadout);
+    }
+
+    private static ProtoId<InventorySlotPrototype>? GetCosmeticSlot(LoadoutPrototype loadout)
+    {
+        if (loadout.StartingGear != null || loadout.Effects.Count != 0 ||
+            loadout.Equipment.Count != 1 || loadout.Inhand.Count != 0 || loadout.Storage.Count != 0)
+            return null;
+
+        var slot = loadout.Equipment.Keys.Single();
+        return slot.Id is "head" or "neck" or "outerClothing" ? (ProtoId<InventorySlotPrototype>?) slot : null;
     }
 }

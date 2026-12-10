@@ -465,6 +465,7 @@
     prototypes:
     - RandomHumanoidVisitorResearchAssistant
     - RandomHumanoidVisitorScientist
+    - RandomHumanoidVisitorRoboticist
     rarePrototypes:
     - RandomHumanoidVisitorRD
     rareChance: 0.05
@@ -496,6 +497,19 @@
   - type: RandomSpawner
     prototypes:
     - RandomHumanoidVisitorResearchAssistant
+
+- type: entity
+  name: visiting roboticist spawner
+  id: VisitorRoboticistSpawner
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+      - state: red
+      - sprite: Markers/jobs.rsi
+        state: scientist
+  - type: RandomHumanoidSpawner
+    settings: VisitorRoboticist
 
 # Civilian
 
@@ -864,6 +878,7 @@
     - RandomHumanoidVisitorDentist
     - RandomHumanoidVisitorResearchAssistant
     - RandomHumanoidVisitorScientist
+    - RandomHumanoidVisitorRoboticist
     - RandomHumanoidVisitorBartender
     - RandomHumanoidVisitorBotanist
     - RandomHumanoidVisitorBoxer
@@ -878,7 +893,6 @@
     - RandomHumanoidVisitorReporter
     - RandomHumanoidVisitorServiceWorker
     - RandomHumanoidVisitorZookeeper
-    - MobSkeletonCloset
 
 - type: entity
   name: NanoTrasen visitor spawner

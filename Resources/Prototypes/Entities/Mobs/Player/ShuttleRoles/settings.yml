@@ -3,11 +3,12 @@
 ### Visitors with Visitor ID
 
 # Command
-# Following use EventHumanoidMindShielded since they are heads and probably should have mindshields
 
 - type: randomHumanoidSettings
   id: VisitorHead
-  parent: EventHumanoidMindShielded
+  parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-command-name
@@ -24,9 +25,6 @@
       job: Captain # Trauma
       name: job-name-captain
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorCaptain, VisitorCaptainAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorCE
@@ -36,9 +34,6 @@
       job: ChiefEngineer # Trauma
       name: job-name-ce
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorCE, VisitorCEAlt ]
-      roleLoadout: [ RoleSurvivalExtended ]
 
 - type: randomHumanoidSettings
   id: VisitorCMO
@@ -55,9 +50,6 @@
       job: ChiefMedicalOfficer # Trauma
       name: job-name-cmo
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorCMO, VisitorCMOAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorHOP
@@ -67,9 +59,6 @@
       job: HeadOfPersonnel # Trauma
       name: job-name-hop
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorHOP, VisitorHOPAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorHOS
@@ -79,9 +68,6 @@
       job: HeadOfSecurity # Trauma
       name: job-name-hos
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorHOS, VisitorHOSAlt ]
-      roleLoadout: [ RoleSurvivalSecurity ]
 
 - type: randomHumanoidSettings
   id: VisitorResearchDirector
@@ -91,9 +77,6 @@
       job: ResearchDirector # Trauma
       name: job-name-rd
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorRD, VisitorRDAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorQM
@@ -103,16 +86,14 @@
       job: Quartermaster # Trauma
       name: job-name-qm
       description: ghost-role-information-command-description
-    - type: Loadout
-      prototypes: [ VisitorQM, VisitorQMAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 # Security
-# Following use EventHumanoidMindShielded since they are security and probably should have mindshields
 
 - type: randomHumanoidSettings
   id: VisitorSecurity
-  parent: EventHumanoidMindShielded
+  parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-security-name
@@ -128,9 +109,6 @@
     - type: GhostRole
       job: SecurityCadet # Trauma
       name: job-name-cadet
-    - type: Loadout
-      prototypes: [ VisitorSecurityCadet, VisitorSecurityCadetAlt ]
-      roleLoadout: [ RoleSurvivalSecurity ]
 
 - type: randomHumanoidSettings
   id: VisitorSecurityOfficer
@@ -139,9 +117,6 @@
     - type: GhostRole
       job: SecurityOfficer # Trauma
       name: job-name-security
-    - type: Loadout
-      prototypes: [ VisitorSecurityOfficer, VisitorSecurityOfficerAlt ]
-      roleLoadout: [ RoleSurvivalSecurity ]
 
 - type: randomHumanoidSettings
   id: VisitorDetective
@@ -150,9 +125,6 @@
     - type: GhostRole
       job: Detective # Trauma
       name: job-name-detective
-    - type: Loadout
-      prototypes: [ VisitorDetective, VisitorDetectiveAlt ]
-      roleLoadout: [ RoleSurvivalSecurity ]
 
 - type: randomHumanoidSettings
   id: VisitorWarden
@@ -161,15 +133,14 @@
     - type: GhostRole
       job: Warden # Trauma
       name: job-name-warden
-    - type: Loadout
-      prototypes: [ VisitorWarden, VisitorWardenAlt ]
-      roleLoadout: [ RoleSurvivalSecurity ]
 
 # Cargo
 
 - type: randomHumanoidSettings
   id: VisitorCargonian
   parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-cargo-name
@@ -185,9 +156,6 @@
     - type: GhostRole
       job: CargoTechnician # Trauma
       name: job-name-cargotech
-    - type: Loadout
-      prototypes: [ VisitorCargoTech, VisitorCargoTechAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorSalvageSpecialist
@@ -196,15 +164,14 @@
     - type: GhostRole
       job: SalvageSpecialist # Trauma
       name: job-name-salvagespec
-    - type: Loadout
-      prototypes: [ VisitorSalvageSpecialist, VisitorSalvageSpecialistAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 # Engineering
 
 - type: randomHumanoidSettings
   id: VisitorEngineering
   parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-engineering-name
@@ -220,9 +187,6 @@
     - type: GhostRole
       job: AtmosphericTechnician # Trauma
       name: job-name-atmostech
-    - type: Loadout
-      prototypes: [ VisitorAtmosTech, VisitorAtmosTechAlt ]
-      roleLoadout: [ RoleSurvivalExtended ]
 
 - type: randomHumanoidSettings
   id: VisitorTechnicalAssistant
@@ -231,9 +195,6 @@
     - type: GhostRole
       job: TechnicalAssistant # Trauma
       name: job-name-technical-assistant
-    - type: Loadout
-      prototypes: [ VisitorTechnicalAssistant, VisitorTechnicalAssistantAlt ]
-      roleLoadout: [ RoleSurvivalExtended ]
 
 - type: randomHumanoidSettings
   id: VisitorEngineer
@@ -242,15 +203,14 @@
     - type: GhostRole
       job: StationEngineer # Trauma
       name: job-name-engineer
-    - type: Loadout
-      prototypes: [ VisitorEngineer, VisitorEngineerAlt ]
-      roleLoadout: [ RoleSurvivalExtended ]
 
 # Medical
 
 - type: randomHumanoidSettings
   id: VisitorMedical
   parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-medical-name
@@ -266,9 +226,6 @@
     - type: GhostRole
       job: MedicalIntern # Trauma
       name: job-name-intern
-    - type: Loadout
-      prototypes: [ VisitorMedicalIntern, VisitorMedicalInternAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorMedicalDoctor
@@ -277,9 +234,6 @@
     - type: GhostRole
       job: MedicalDoctor # Trauma
       name: job-name-doctor
-    - type: Loadout
-      prototypes: [ VisitorMedicalDoctor, VisitorMedicalDoctorAlt , VisitorScrubsPurple, VisitorScrubsGreen, VisitorScrubsBlue]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorParamedic
@@ -288,9 +242,6 @@
     - type: GhostRole
       job: Paramedic # Trauma
       name: job-name-paramedic
-    - type: Loadout
-      prototypes: [ VisitorParamedic, VisitorParamedicAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorVirologist
@@ -299,9 +250,6 @@
     - type: GhostRole
       job: Virologist # Trauma
       name: ghost-role-information-medical-virologist-name
-    - type: Loadout
-      prototypes: [ VisitorVirologist, VisitorVirologistAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorGeneticist
@@ -310,9 +258,6 @@
     - type: GhostRole
       job: Geneticist # Trauma
       name: ghost-role-information-medical-geneticist-name
-    - type: Loadout
-      prototypes: [ VisitorGeneticist, VisitorGeneticistAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorPsychologist
@@ -321,9 +266,6 @@
     - type: GhostRole
       job: Psychologist # Trauma
       name: job-name-psychologist
-    - type: Loadout
-      prototypes: [ VisitorPsychologist, VisitorPsychologistAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorChemist
@@ -332,9 +274,6 @@
     - type: GhostRole
       job: Chemist # Trauma
       name: job-name-chemist
-    - type: Loadout
-      prototypes: [ VisitorChemist, VisitorChemistAlt ]
-      roleLoadout: [ RoleSurvivalMedical ]
 
 - type: randomHumanoidSettings
   id: VisitorDentist
@@ -351,6 +290,8 @@
 - type: randomHumanoidSettings
   id: VisitorScience
   parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-science-name
@@ -366,9 +307,6 @@
     - type: GhostRole
       job: ResearchAssistant # Trauma
       name: job-name-research-assistant
-    - type: Loadout
-      prototypes: [ VisitorResearchAssistant, VisitorResearchAssistantAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorScientist
@@ -377,15 +315,22 @@
     - type: GhostRole
       job: Scientist # Trauma
       name: job-name-scientist
-    - type: Loadout
-      prototypes: [ VisitorScientist, VisitorScientistAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
+
+- type: randomHumanoidSettings
+  id: VisitorRoboticist
+  parent: VisitorScience
+  components:
+    - type: GhostRole
+      job: Roboticist
+      name: job-name-roboticist
 
 # Civilian
 
 - type: randomHumanoidSettings
   id: VisitorCivilian
   parent: EventHumanoid
+  useJobLoadout: true
+  speciesWhitelist: Human
   components:
     - type: GhostRole
       name: ghost-role-information-civilian-name
@@ -401,9 +346,6 @@
     - type: GhostRole
       job: Bartender # Trauma
       name: job-name-bartender
-    - type: Loadout
-      prototypes: [ VisitorBartender, VisitorBartenderAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorBotanist
@@ -412,9 +354,6 @@
     - type: GhostRole
       job: Botanist # Trauma
       name: job-name-botanist
-    - type: Loadout
-      prototypes: [ VisitorBotanist, VisitorBotanistAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorBoxer
@@ -437,9 +376,6 @@
     - type: GhostRole
       job: Chaplain # Trauma
       name: job-name-chaplain
-    - type: Loadout
-      prototypes: [ VisitorChaplain, VisitorChaplainAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorChef
@@ -448,9 +384,6 @@
     - type: GhostRole
       job: Chef # Trauma
       name: job-name-chef
-    - type: Loadout
-      prototypes: [ VisitorChef, VisitorChefAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorClown
@@ -458,10 +391,8 @@
   randomizeName: false
   components:
     - type: GhostRole
+      job: Clown
       name: job-name-clown
-    - type: Loadout
-      prototypes: [ VisitorClown ]
-      roleLoadout: [ RoleSurvivalClown ]
     - type: RandomMetadata
       nameSegments:
       - NamesClown
@@ -473,9 +404,6 @@
     - type: GhostRole
       job: Janitor # Trauma
       name: job-name-janitor
-    - type: Loadout
-      prototypes: [ VisitorJanitor, VisitorJanitorAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorLawyer
@@ -484,13 +412,11 @@
     - type: GhostRole
       job: Lawyer # Trauma
       name: job-name-lawyer
-    - type: Loadout
-      prototypes: [ VisitorLawyerAltA, VisitorLawyerAltB, VisitorLawyerAltC, VisitorLawyerAltD, VisitorLawyerAltE ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorLawyerCentcom
   parent: VisitorLawyer # Trauma
+  useJobLoadout: false
   components:
     - type: GhostRole
       name: ghost-role-information-civilian-centcom-lawyer-name
@@ -506,9 +432,6 @@
     - type: GhostRole
       job: Librarian # Trauma
       name: job-name-librarian
-    - type: Loadout
-      prototypes: [ VisitorLibrarian, VisitorLibrarianAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorMusician
@@ -517,9 +440,6 @@
     - type: GhostRole
       job: Musician # Trauma
       name: job-name-musician
-    - type: Loadout
-      prototypes: [ VisitorMusicianFancyAltA, VisitorMusicianFancyAltB, VisitorMusicianFancyAltC, VisitorMusicianFancyAltD, VisitorMusicianFancyAltE, VisitorMusicianFancyAltF, VisitorMusicianFancyAltG, VisitorMusicianFancyAltH, VisitorMusicianFancyAltI, VisitorMusicianRelaxedAltA, VisitorMusicianRelaxedAltB, VisitorMusicianRelaxedAltC, VisitorMusicianRelaxedAltD, VisitorMusicianRelaxedAltE, VisitorMusicianRelaxedAltF, VisitorMusicianMariachi ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorMusicianFancy
@@ -527,9 +447,6 @@
   components:
     - type: GhostRole
       name: job-name-musician
-    - type: Loadout
-      prototypes: [ VisitorMusicianFancyAltA, VisitorMusicianFancyAltB, VisitorMusicianFancyAltC, VisitorMusicianFancyAltD, VisitorMusicianFancyAltE, VisitorMusicianFancyAltF, VisitorMusicianFancyAltG, VisitorMusicianFancyAltH, VisitorMusicianFancyAltI ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorMusicianRelaxed
@@ -537,9 +454,6 @@
   components:
     - type: GhostRole
       name: job-name-musician
-    - type: Loadout
-      prototypes: [ VisitorMusicianRelaxedAltA, VisitorMusicianRelaxedAltB, VisitorMusicianRelaxedAltC, VisitorMusicianRelaxedAltD, VisitorMusicianRelaxedAltE, VisitorMusicianRelaxedAltF, VisitorMusicianMariachi ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorMime
@@ -549,9 +463,6 @@
     - type: GhostRole
       job: Mime # Trauma
       name: job-name-mime
-    - type: Loadout
-      prototypes: [ VisitorMime, VisitorMimeAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorReporter
@@ -560,9 +471,6 @@
     - type: GhostRole
       job: Reporter # Trauma
       name: job-name-reporter
-    - type: Loadout
-      prototypes: [ VisitorReporter, VisitorReporterAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorServiceWorker
@@ -571,9 +479,6 @@
     - type: GhostRole
       job: ServiceWorker # Trauma
       name: job-name-serviceworker
-    - type: Loadout
-      prototypes: [ VisitorServiceWorker, VisitorServiceWorkerAlt ]
-      roleLoadout: [ RoleSurvivalStandard ]
 
 - type: randomHumanoidSettings
   id: VisitorZookeeper
@@ -606,7 +511,6 @@
 # making changes to these should be done with care to avoid unbalancing challenging scenarios.
 
 # Command
-# Following use EventHumanoidMindShielded since they are heads and probably should have mindshields
 
 - type: randomHumanoidSettings
   id: ChallengeVictimCaptain
@@ -763,7 +667,6 @@
       nameFormat: name-format-standard
 
 # Security
-# Following use EventHumanoidMindShielded since they are heads and probably should have mindshields
 
 # Cargo
 
