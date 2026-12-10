@@ -56,6 +56,18 @@ public sealed partial class RandomHumanoidSystem : EntitySystem
             ? HumanoidCharacterProfile.RandomWithSpecies(prototype.SpeciesWhitelist)
             : HumanoidCharacterProfile.Random(prototype.SpeciesBlacklist);
         // </Trauma>
+        if (!prototype.RandomizeBodyMarkings)
+        {
+            foreach (var markings in profile.Appearance.Markings.Values)
+            {
+                foreach (var layer in markings.Keys.ToArray())
+                {
+                    if (layer is not (HumanoidVisualLayers.Hair or HumanoidVisualLayers.FacialHair))
+                        markings.Remove(layer);
+                }
+            }
+        }
+
         var speciesProto = ProtoMan.Index<SpeciesPrototype>(profile.Species);
         var humanoid = EntityManager.CreateEntityUninitialized(speciesProto.Prototype, coordinates);
 
@@ -64,6 +76,10 @@ public sealed partial class RandomHumanoidSystem : EntitySystem
         // <Trauma> - replace null check + dogshit with AddComponents
         EntityManager.AddComponents(humanoid, prototype.Components);
         // </Trauma>
+
+        // The filtered profile is applied below. Skip the independent appearance roll at map init.
+        if (!prototype.RandomizeBodyMarkings)
+            RemComp<RandomHumanoidAppearanceComponent>(humanoid);
 
         EntityManager.InitializeAndStartEntity(humanoid);
 

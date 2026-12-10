@@ -15,4 +15,10 @@ public sealed partial class RandomHumanoidSettingsPrototype
     /// </summary>
     [DataField]
     public bool UseJobLoadout;
+
+    /// <summary>
+    /// Whether random appearance can add markings beyond hair and facial hair.
+    /// </summary>
+    [DataField]
+    public bool RandomizeBodyMarkings = true;
 }

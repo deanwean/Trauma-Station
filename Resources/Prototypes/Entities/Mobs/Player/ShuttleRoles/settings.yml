@@ -9,6 +9,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-command-name
@@ -94,6 +95,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-security-name
@@ -141,6 +143,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-cargo-name
@@ -172,6 +175,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-engineering-name
@@ -211,6 +215,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-medical-name
@@ -292,6 +297,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-science-name
@@ -331,6 +337,7 @@
   parent: EventHumanoid
   useJobLoadout: true
   speciesWhitelist: Human
+  randomizeBodyMarkings: false
   components:
     - type: GhostRole
       name: ghost-role-information-civilian-name
