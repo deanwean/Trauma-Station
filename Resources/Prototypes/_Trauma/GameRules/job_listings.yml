@@ -11,7 +11,7 @@
     startAudio:
       path: "/Audio/Announcements/war.ogg"
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/battlecruiser.yml # syndicate infiltraitor with a bunch of nukie ghostroles
+    gridPath: /Maps/VisitorShuttles/battlecruiser.yml # syndicate infiltraitor with a bunch of nukie ghostroles
   - type: AntagSelection
     antags:
     - !type:FixedAntagCount

@@ -7,7 +7,7 @@
   components:
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/abductor_shuttle.yml
+    gridPath: /Maps/VisitorShuttles/abductor_shuttle.yml
   - type: AntagObjectives
     objectives:
     - AbductObjective

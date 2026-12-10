@@ -330,7 +330,7 @@
     maxDifficulty: 5
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/SyndiePolShuttle.yml
+    gridPath: /Maps/VisitorShuttles/SyndiePolShuttle.yml
   - type: AntagSelection
     agentName: ghost-role-information-fugitive-hunter-name
     antags:
@@ -353,7 +353,7 @@
     - HunterArrestFugitiveObjective
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/SpacePolShuttle.yml
+    gridPath: /Maps/VisitorShuttles/SpacePolShuttle.yml
   - type: AntagSelection
     agentName: ghost-role-information-fugitive-hunter-name
     antags:
@@ -376,7 +376,7 @@
     - HunterKillFugitiveObjective
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/RussianHunterShuttle.yml
+    gridPath: /Maps/VisitorShuttles/RussianHunterShuttle.yml
   - type: AntagSelection
     agentName: ghost-role-information-fugitive-hunter-name
     antags:
@@ -399,7 +399,7 @@
     - HunterKillFugitiveObjective
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/MercHunterShuttle.yml
+    gridPath: /Maps/VisitorShuttles/MercHunterShuttle.yml
   - type: AntagSelection
     agentName: ghost-role-information-fugitive-hunter-name
     antags:

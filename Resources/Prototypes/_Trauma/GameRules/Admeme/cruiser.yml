@@ -8,4 +8,4 @@
   - type: StationEvent
     weight: 0
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/cruiser.yml
+    gridPath: /Maps/VisitorShuttles/cruiser.yml

@@ -36,7 +36,7 @@
   components:
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/insurgents.yml
+    gridPath: /Maps/VisitorShuttles/insurgents.yml
   - type: AntagLoadProfileRule
     speciesOverride: Human
     speciesOverrideBlacklist:
@@ -136,14 +136,14 @@
   id: InsurgencyShipVariantInsurgents
   components:
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/insurgents.yml
+    gridPath: /Maps/VisitorShuttles/insurgents.yml
 
 - type: entity
   parent: BaseInsurgencyRule
   id: InsurgencyShipVariantTide
   components:
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/tide_insurgents.yml
+    gridPath: /Maps/VisitorShuttles/tide_insurgents.yml
 
 - type: entity
   parent: BaseGameRule

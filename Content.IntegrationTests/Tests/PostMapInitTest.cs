@@ -67,15 +67,14 @@ namespace Content.IntegrationTests.Tests
             // <Trauma>
             {"/Maps/_Trauma/gate.yml", ["ShuttleGunPerforator"]},
             {"/Maps/_Goobstation/Nonstations/wizden.yml", ["RubberStampWizard"]},
-            {"/Maps/_Trauma/Shuttles/ShuttleEvent/instigator.yml", ["ShuttleGunFriendship"]},
+            {"/Maps/VisitorShuttles/instigator.yml", ["ShuttleGunFriendship"]},
             {"/Maps/_Lavaland/Lavaland/ruin_toyshop.yml", ["GoldenBikeHorn", "ClothingHeadHatCatEars"]},
             {"/Maps/_Trauma/bagel.yml", ["RubberStampMime"]},
             {"/Maps/_Trauma/kettle.yml", ["RubberStampSyndicate"]}, // exterior rocks loot
             // </Trauma>
-            {"/Maps/Shuttles/ShuttleEvent/honki.yml", ["GoldenBikeHorn", "RubberStampClown"]},
-            {"/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml", ["RubberStampSyndicate"]},
-            {"/Maps/Shuttles/ShuttleEvent/cruiser.yml", ["ShuttleGunPerforator"]},
-            {"/Maps/Shuttles/ShuttleEvent/instigator.yml", ["ShuttleGunFriendship"]}
+            {"/Maps/VisitorShuttles/honki.yml", ["GoldenBikeHorn", "RubberStampClown"]},
+            {"/Maps/VisitorShuttles/syndie_evacpod.yml", ["RubberStampSyndicate"]},
+            {"/Maps/VisitorShuttles/cruiser.yml", ["ShuttleGunPerforator"]},
         };
 
         /// <summary>
@@ -88,7 +87,7 @@ namespace Content.IntegrationTests.Tests
         private static readonly string[] DoNotMapWhitelist =
         {
             // <Trauma>
-            "/Maps/_Goobstation/Shuttles/consul.yml",
+            "/Maps/VisitorShuttles/consul.yml",
             "/Maps/_Trauma/centcomm.yml",
             // </Trauma>
             "/Maps/Shuttles/AdminSpawn/**" // admin gaming

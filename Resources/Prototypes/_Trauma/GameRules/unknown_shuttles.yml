@@ -15,4 +15,4 @@
   id: UnknownShuttleTravelingCuisine
   components:
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/traveling_china_cuisine.yml
+    gridPath: /Maps/VisitorShuttles/traveling_china_cuisine.yml

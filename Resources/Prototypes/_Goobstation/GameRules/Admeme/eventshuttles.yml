@@ -14,7 +14,7 @@
     duration: null
     maxOccurrences: 1
   - type: LoadMapRule
-    gridPath: /Maps/_Goobstation/Shuttles/consul.yml
+    gridPath: /Maps/VisitorShuttles/consul.yml
 
 #Contractor
 - type: entity
@@ -29,7 +29,7 @@
     minimumPlayers: 30
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/legionnaire.yml
+    gridPath: /Maps/VisitorShuttles/legionnaire.yml
   - type: AntagLoadProfileRule
     speciesOverrideBlacklist:
     - IPC

@@ -43,7 +43,7 @@
   - type: StationEvent
     weight: 2
   - type: LoadMapRule
-    gridPath: /Maps/Shuttles/ShuttleEvent/honki.yml
+    gridPath: /Maps/VisitorShuttles/honki.yml
 
 - type: entity
   parent: BaseUnknownShuttleRule
@@ -53,7 +53,7 @@
     weight: 5 # lower because weird freelance roles
     maxOccurrences: 2
   - type: LoadMapRule
-    gridPath: /Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml
+    gridPath: /Maps/VisitorShuttles/syndie_evacpod.yml
 
 - type: entity
   id: UnknownShuttleNTQuark
@@ -64,7 +64,7 @@
     earliestStart: 45 # late to hopefully have enough ghosts to fill all roles quickly.
     minimumPlayers: 25
   - type: LoadMapRule
-    gridPath: /Maps/Shuttles/ShuttleEvent/quark.yml
+    gridPath: /Maps/VisitorShuttles/quark.yml
 
 - type: entity
   id: UnknownShuttleInstigator
@@ -73,7 +73,7 @@
   - type: StationEvent
     weight: 0.1 #  approximately 1/1000 on the random hostile shuttle table. Golden Legendary!
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/ShuttleEvent/instigator.yml # Trauma
+    gridPath: /Maps/VisitorShuttles/instigator.yml # Trauma
 
 - type: entity
   abstract: true # Goob - nuke the man-o-war
@@ -83,4 +83,4 @@
   - type: StationEvent
     weight: 1 # lower because antags
   - type: LoadMapRule
-    gridPath: /Maps/Shuttles/ShuttleEvent/manowar.yml
+    gridPath: /Maps/VisitorShuttles/manowar.yml

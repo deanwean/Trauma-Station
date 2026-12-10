@@ -11,7 +11,7 @@
     duration: 1
     maxOccurrences: 1
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/retort.yml
+    gridPath: /Maps/VisitorShuttles/retort.yml
   - type: ConditionalSpawnRule
 
 - type: entity

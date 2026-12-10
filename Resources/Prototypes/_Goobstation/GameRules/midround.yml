@@ -295,7 +295,7 @@
     prototype: MobVoxRaider
   - type: RuleGrids
   - type: LoadMapRule
-    gridPath: /Maps/_Trauma/Shuttles/VoxRaidersShuttleNew.yml
+    gridPath: /Maps/VisitorShuttles/VoxRaidersShuttleNew.yml
   - type: AntagSelection
     agentName: ghost-role-information-vox-raider-name
     antags:
