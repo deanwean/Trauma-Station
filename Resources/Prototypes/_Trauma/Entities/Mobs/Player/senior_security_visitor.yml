@@ -26,7 +26,7 @@
   id: SeniorSecurityOfficer
   name: job-name-senior-security-officer
   description: ghost-role-information-visitor-senior-security-officer-description
-  playTimeTracker: JobSecurityOfficer
+  playTimeTracker: JobSeniorSecurityOfficer
   setPreference: false
   startingGear: VisitorSeniorSecurityOfficerGear
   icon: JobIconSeniorOfficer
@@ -49,6 +49,9 @@
   - !type:AddComponentSpecial
     components:
     - type: SecurityStaff
+
+- type: playTimeTracker
+  id: JobSeniorSecurityOfficer
 
 - type: startingGear
   id: VisitorSeniorSecurityOfficerGear
