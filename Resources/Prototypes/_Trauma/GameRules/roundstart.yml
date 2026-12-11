@@ -21,7 +21,7 @@
   id: InsurgencyRuleRandom
   components:
   - type: GameRule
-    minPlayers: 5
+    minPlayers: 0
   - type: NestedRule
     rules: !type:GroupSelector
       children:
@@ -91,7 +91,7 @@
     balance:
       Telecrystal: 0
   - type: GameRule
-    minPlayers: 15
+    minPlayers: 0
   - type: AntagSelection
     agentName: spy-round-end-agent-name
   # Get 3 random rp objectives and 1 real objective
@@ -159,7 +159,7 @@
   id: ShadowlingGamemode
   components:
   - type: GameRule
-    minPlayers: 30
+    minPlayers: 0
   - type: AntagSelection
     antags:
     - !type:FixedAntagCount

@@ -18,7 +18,7 @@
   id: PiratesSpawn
   components:
   - type: GameRule
-    minPlayers: 10
+    minPlayers: 0
   - type: ActivePirateRule
   - type: RuleGrids
   - type: LoadMapRule

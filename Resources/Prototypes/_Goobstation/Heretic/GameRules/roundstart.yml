@@ -7,7 +7,7 @@
   components:
   - type: HereticRule
   - type: GameRule
-    minPlayers: 15
+    minPlayers: 0
   - type: AntagObjectives
     objectives:
     - HereticKnowledgeObjective

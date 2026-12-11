@@ -8,7 +8,7 @@
   - type: LoadMapRule
     mapPath: /Maps/_DV/Nonstations/cosmicvoid.yml
   - type: GameRule
-    minPlayers: 35
+    minPlayers: 0
   - type: AntagObjectives
     objectives:
     - CosmicFinalityObjective

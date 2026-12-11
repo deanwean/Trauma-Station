@@ -210,7 +210,7 @@
   id: Nukeops
   components:
   - type: GameRule
-    minPlayers: 40 # Trauma, was 20
+    minPlayers: 0
   - type: LoadMapRule
     mapPath: /Maps/_Trauma/Nonstations/nukieplanet.yml # Trauma
   - type: AntagSelection
@@ -263,7 +263,7 @@
   id: Traitor
   components:
   - type: GameRule
-    minPlayers: 5
+    minPlayers: 0
   - type: AntagSelection
     lateJoinAdditional: true
     antags:
@@ -291,7 +291,7 @@
   parent: [BaseGameRule, BaseRoundstartAntagRule]
   components:
   - type: GameRule
-    minPlayers: 15
+    minPlayers: 0
   - type: RevolutionaryRule
   - type: AntagSelection
     selectionTime: PrePlayerSpawn
@@ -325,7 +325,7 @@
   # <Trauma>
   - type: WizardRule
   - type: GameRule
-    minPlayers: 30
+    minPlayers: 0
   - type: AntagPlayerEffects
     effects:
     - !type:NestedEffect
@@ -355,7 +355,7 @@
   id: Wizard
   components:
   - type: GameRule
-    minPlayers: 30 # Trauma - was 10
+    minPlayers: 0
   - type: DynamicRuleCost
     cost: 150
 
@@ -364,7 +364,7 @@
   parent: [ BaseGameRule, BaseRoundstartAntagRule]
   components:
   - type: GameRule
-    minPlayers: 20
+    minPlayers: 0
     delay:
       min: 600
       max: 900
@@ -409,7 +409,7 @@
   id: Xenoborgs
   components:
   - type: GameRule
-    minPlayers: 30
+    minPlayers: 0
 
 # This rule makes the chosen players unable to get other antag rules, as a way to prevent metagaming job rolls.
 # Put this before antags assigned to station jobs, but after non-job antags (NukeOps/Wiz).
@@ -418,7 +418,7 @@
   parent: BaseGameRule
   components:
   - type: GameRule
-    minPlayers: 5
+    minPlayers: 0
   - type: AntagSelection
     selectionTime: PrePlayerSpawn # Pre-selection before jobs; assignment doesn't really matter though, we only care about the pre-selection to block other antags.
     removeUponFailedSpawn: false

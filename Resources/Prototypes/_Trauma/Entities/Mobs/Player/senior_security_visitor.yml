@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: MarkerBase
+  id: VisitorSeniorSecurityOfficerSpawner
+  name: visiting senior security officer spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Markers/jobs.rsi
+      state: seniorofficer
+  - type: RandomHumanoidSpawner
+    settings: VisitorSeniorSecurityOfficer
+
+- type: randomHumanoidSettings
+  id: VisitorSeniorSecurityOfficer
+  parent: VisitorSecurity
+  components:
+  - type: GhostRole
+    job: SeniorSecurityOfficer
+    name: job-name-senior-security-officer
+    description: ghost-role-information-visitor-senior-security-officer-description
+
+- type: job
+  id: SeniorSecurityOfficer
+  name: job-name-senior-security-officer
+  description: ghost-role-information-visitor-senior-security-officer-description
+  playTimeTracker: JobSecurityOfficer
+  setPreference: false
+  startingGear: VisitorSeniorSecurityOfficerGear
+  icon: JobIconSeniorOfficer
+  supervisors: job-supervisors-hos
+  access:
+  - Security
+  - Brig
+  - Armory
+  - Maintenance
+  - External
+  - Cryogenics
+  special:
+  - !type:AddImplantSpecial
+    implants: [MindShieldImplant]
+  - !type:OrganChipsSpecial
+    chips:
+    - SkillChipCombatEducation
+    - SkillChipLaser
+    - SkillChipNonLethal
+  - !type:AddComponentSpecial
+    components:
+    - type: SecurityStaff
+
+- type: startingGear
+  id: VisitorSeniorSecurityOfficerGear
+  equipment:
+    eyes: ClothingEyesGlassesSecurityAdvanced
+    head: ClothingHeadHatBeretSecurity
+    ears: ClothingHeadsetAltSecurityRegular
+    jumpsuit: ClothingUniformJumpsuitSeniorOfficer
+    outerClothing: ClothingOuterArmorBulletproof
+    gloves: ClothingHandsGlovesCombat
+    shoes: ClothingShoesBootsJack
+    pocket1: WeaponLaserSidearm
+    pocket2: HoloprojectorSecurityAdvanced
+    id: SeniorOfficerPDA
+    back: ClothingBackpackSecurity
+    belt: ClothingBeltSecurityFilled
+  storage:
+    back:
+    - BoxSurvivalEngineering

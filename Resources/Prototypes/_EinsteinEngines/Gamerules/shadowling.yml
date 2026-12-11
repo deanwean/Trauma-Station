@@ -19,6 +19,6 @@
   id: ShadowlingRoundstart
   components:
   - type: GameRule
-    minPlayers: 30
+    minPlayers: 0
   - type: DynamicRuleCost
     cost: 100

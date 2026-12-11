@@ -36,7 +36,7 @@
   components:
   - type: ChangelingRule
   - type: GameRule
-    minPlayers: 20
+    minPlayers: 0
     delay:
       min: 240
       max: 420
@@ -77,5 +77,5 @@
   id: SubXenoborgs
   components:
   - type: GameRule
-    minPlayers: 30
+    minPlayers: 0
     cancelPresetOnTooFewPlayers: false

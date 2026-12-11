@@ -21,6 +21,7 @@ upnp = false
 max_connections = 256
 
 [game]
+map = "Voyager"
 # Name of the server. This is what will be displayed in the server list and lobby.
 hostname = "MyServer"
 # Description of the server. This is what will be displayed in the server list.
@@ -62,10 +63,11 @@ id = "unknown_server_id"
 enabled = true
 
 [shuttle]
+auto_call_extension_time = 0
 # Should the emergency shuttle be allowed to launch early by command staff?
 emergency_early_launch_allowed = false
 # Time in minutes after round start to auto-call the emergency shuttle. Set to zero to disable.
-auto_call_time = 90
+auto_call_time = 0
 
 [console]
 # If this is true, people connecting from this computer will automatically be elevated to full admin privileges.
@@ -157,3 +159,6 @@ enabled = false
 
 # More information on working with the config file can be found here:
 # https://docs.spacestation14.com/en/general-development/tips/config-file-reference.html
+
+[trauma]
+automatic_map_vote = false
