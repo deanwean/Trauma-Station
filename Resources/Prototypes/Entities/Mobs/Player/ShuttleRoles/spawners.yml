@@ -465,7 +465,6 @@
     prototypes:
     - RandomHumanoidVisitorResearchAssistant
     - RandomHumanoidVisitorScientist
-    - RandomHumanoidVisitorRoboticist
     rarePrototypes:
     - RandomHumanoidVisitorRD
     rareChance: 0.05

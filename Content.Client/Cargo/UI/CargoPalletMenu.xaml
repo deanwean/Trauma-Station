@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-            SetSize="300 150"
-            MinSize="300 150"
+            SetSize="300 180"
+            MinSize="300 180"
                       Title="{Loc 'cargo-pallet-console-menu-title'}">
     <BoxContainer Orientation="Vertical" Margin="5">
         <BoxContainer Orientation="Horizontal">
@@ -18,6 +18,8 @@
                 Text="{Loc 'cargo-pallet-appraise-button'}"/>
         <Button Name="SellButton"
                 Text="{Loc 'cargo-pallet-sell-button'}"/>
+        <Button Name="SellForCashButton"
+                Text="{Loc 'cargo-pallet-sell-for-cash-button'}"/>
         <TextureButton VerticalExpand="True" />
     </BoxContainer>
 </controls:FancyWindow>

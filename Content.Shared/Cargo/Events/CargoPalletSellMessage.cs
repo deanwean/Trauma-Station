@@ -8,5 +8,10 @@ namespace Content.Shared.Cargo.Events;
 [Serializable, NetSerializable]
 public sealed class CargoPalletSellMessage : BoundUserInterfaceMessage
 {
+    public bool PayInCash { get; }
 
+    public CargoPalletSellMessage(bool payInCash = false)
+    {
+        PayInCash = payInCash;
+    }
 }

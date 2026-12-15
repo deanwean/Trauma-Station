@@ -6,6 +6,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.CCVar;
+using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
@@ -18,6 +19,7 @@ public sealed partial class CargoSystem
      */
 
     private static readonly SoundPathSpecifier ApproveSound = new("/Audio/Effects/Cargo/ping.ogg");
+    private static readonly ProtoId<StackPrototype> PalletCashType = "Credit";
     private bool _lockboxCutEnabled;
 
     private void InitializeShuttle()
@@ -128,24 +130,6 @@ public sealed partial class CargoSystem
 
     #region Station
 
-    private bool SellPallets(EntityUid gridUid, EntityUid station, out HashSet<(EntityUid, OverrideSellComponent?, double)> goods)
-    {
-        GetPalletGoods(gridUid, out var toSell, out goods);
-
-        if (toSell.Count == 0)
-            return false;
-
-        var ev = new EntitySoldEvent(toSell, station);
-        RaiseLocalEvent(ref ev);
-
-        foreach (var ent in toSell)
-        {
-            Del(ent);
-        }
-
-        return true;
-    }
-
     private void GetPalletGoods(EntityUid gridUid, out HashSet<EntityUid> toSell,  out HashSet<(EntityUid, OverrideSellComponent?, double)> goods)
     {
         goods = new HashSet<(EntityUid, OverrideSellComponent?, double)>();
@@ -214,11 +198,10 @@ public sealed partial class CargoSystem
     {
         var xform = Transform(uid);
 
-        if (_station.GetOwningStation(uid) is not { } station ||
-            !TryComp<StationBankAccountComponent>(station, out var bankAccount))
-        {
+        var station = _station.GetOwningStation(uid);
+        var bankAccount = CompOrNull<StationBankAccountComponent>(station);
+        if (!args.PayInCash && bankAccount == null)
             return;
-        }
 
         if (xform.GridUid is not { } gridUid)
         {
@@ -228,9 +211,37 @@ public sealed partial class CargoSystem
             return;
         }
 
-        if (!SellPallets(gridUid, station, out var goods))
+        GetPalletGoods(gridUid, out var toSell, out var goods);
+        if (toSell.Count == 0)
             return;
 
+        var cashPayout = 0;
+        if (args.PayInCash)
+        {
+            var total = goods.Sum(good => Math.Round(good.Item3));
+            if (!double.IsFinite(total) || total <= 0 || total > int.MaxValue)
+                return;
+
+            cashPayout = (int) total;
+        }
+
+        var ev = new EntitySoldEvent(toSell, station);
+        RaiseLocalEvent(ref ev);
+        foreach (var entity in toSell)
+            Del(entity);
+
+        if (args.PayInCash)
+            _stack.SpawnMultipleAtPosition(PalletCashType, cashPayout, xform.Coordinates);
+        else if (station is { } stationId && bankAccount != null)
+            DistributePalletSale(stationId, bankAccount, goods);
+
+        _audio.PlayPvs(ApproveSound, uid);
+        UpdatePalletConsoleInterface(uid);
+    }
+
+    private void DistributePalletSale(EntityUid station, StationBankAccountComponent bankAccount,
+        HashSet<(EntityUid, OverrideSellComponent?, double)> goods)
+    {
         var baseDistribution = CreateAccountDistribution((station, bankAccount));
         foreach (var (_, sellComponent, value) in goods)
         {
@@ -253,8 +264,6 @@ public sealed partial class CargoSystem
         }
 
         Dirty(station, bankAccount);
-        _audio.PlayPvs(ApproveSound, uid);
-        UpdatePalletConsoleInterface(uid);
     }
 
     #endregion
@@ -265,4 +274,4 @@ public sealed partial class CargoSystem
 /// deleted but after the price has been calculated.
 /// </summary>
 [ByRefEvent]
-public readonly record struct EntitySoldEvent(HashSet<EntityUid> Sold, EntityUid Station);
+public readonly record struct EntitySoldEvent(HashSet<EntityUid> Sold, EntityUid? Station);

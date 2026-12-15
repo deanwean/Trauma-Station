@@ -48,14 +48,14 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
 
     private void OnSold(ref EntitySoldEvent args)
     {
-        if (!TryComp<SalvageJobsDataComponent>(args.Station, out var salvageJobsData))
+        if (args.Station is not { } station || !TryComp<SalvageJobsDataComponent>(station, out var salvageJobsData))
             return;
 
         foreach (var sold in args.Sold)
         {
-            if (!FulfillsSalvageJob(sold, (args.Station, salvageJobsData), out var jobId))
+            if (!FulfillsSalvageJob(sold, (station, salvageJobsData), out var jobId))
                 continue;
-            TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value);
+            TryCompleteSalvageJob((station, salvageJobsData), jobId.Value);
         }
     }
 

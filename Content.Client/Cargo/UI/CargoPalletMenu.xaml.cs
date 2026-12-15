@@ -8,13 +8,14 @@ namespace Content.Client.Cargo.UI;
 [GenerateTypedNameReferences]
 public sealed partial class CargoPalletMenu : FancyWindow
 {
-    public Action? SellRequested;
+    public Action<bool>? SellRequested;
     public Action? AppraiseRequested;
 
     public CargoPalletMenu()
     {
         RobustXamlLoader.Load(this);
-        SellButton.OnPressed += OnSellPressed;
+        SellButton.OnPressed += _ => SellRequested?.Invoke(false);
+        SellForCashButton.OnPressed += _ => SellRequested?.Invoke(true);
         AppraiseButton.OnPressed += OnAppraisePressed;
     }
 
@@ -31,11 +32,7 @@ public sealed partial class CargoPalletMenu : FancyWindow
     {
         AppraiseButton.Disabled = !enabled;
         SellButton.Disabled = !enabled;
-    }
-
-    private void OnSellPressed(BaseButton.ButtonEventArgs obj)
-    {
-        SellRequested?.Invoke();
+        SellForCashButton.Disabled = !enabled;
     }
 
     private void OnAppraisePressed(BaseButton.ButtonEventArgs obj)

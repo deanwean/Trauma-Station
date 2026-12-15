@@ -28,9 +28,9 @@ public sealed class CargoPalletConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new CargoPalletAppraiseMessage());
     }
 
-    private void OnSell()
+    private void OnSell(bool payInCash)
     {
-        SendMessage(new CargoPalletSellMessage());
+        SendMessage(new CargoPalletSellMessage(payInCash));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
