@@ -110,6 +110,7 @@
   id: ShuttleBoards
   recipes:
   - ShuttleConsoleCircuitboard
+  - FighterShuttleConsoleCircuitboard
   - RadarConsoleCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard

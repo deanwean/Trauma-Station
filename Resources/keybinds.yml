@@ -93,6 +93,9 @@ binds:
 - function: ShuttleBrake
   type: State
   key: Space
+- function: ShuttleFire
+  type: State
+  key: F
 # Camera
 - function: CameraRotateLeft
   type: State

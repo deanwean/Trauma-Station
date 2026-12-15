@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: ComputerShuttle
+  id: ComputerShuttleFighter
+  name: fighter shuttle console
+  description: A wall-mounted shuttle helm with an integrated gyroscope and a linkable firing control.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: WallMount
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: _Trauma/Structures/Machines/fighter_shuttle_console.rsi
+    drawdepth: WallMountedItems
+    snapCardinals: true
+    layers:
+    - state: off
+      map: ["computerLayerBody"]
+    - state: normal-unshaded
+      map: ["computerLayerScreen"]
+      shader: unshaded
+      visible: false
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: GenericVisualizer
+    visuals:
+      enum.ComputerVisuals.Powered:
+        computerLayerScreen:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Computer
+    board: FighterShuttleConsoleCircuitboard
+  - type: Wires
+    boardName: wires-board-name-computer
+    layoutId: Computer
+  - type: ApcPowerReceiver
+    powerLoad: 1500
+  - type: PowerState
+    idlePowerDraw: 1500
+    workingPowerDraw: 1500
+  - type: Thruster
+    thrusterType: Angular
+    requireSpace: false
+    thrust: 3200000
+    toggleOnInteract: false
+  - type: FighterShuttleConsole
+  - type: ShuttleConsole
+    sourcePorts:
+    - SignalFighterConsoleFire
+    - SignalShuttleConsole2
+    - SignalShuttleConsole3
+    - SignalShuttleConsole4
+  - type: DeviceLinkSource
+    ports:
+    - SignalFighterConsoleFire
+    - SignalShuttleConsole2
+    - SignalShuttleConsole3
+    - SignalShuttleConsole4
+
+- type: entity
+  parent: ShuttleConsoleCircuitboard
+  id: FighterShuttleConsoleCircuitboard
+  name: fighter shuttle console board
+  description: A circuit board for a fighter shuttle console.
+  components:
+  - type: ComputerBoard
+    prototype: ComputerShuttleFighter
+
+- type: latheRecipe
+  parent: ShuttleConsoleCircuitboard
+  id: FighterShuttleConsoleCircuitboard
+  result: FighterShuttleConsoleCircuitboard
+
+- type: sourcePort
+  id: SignalFighterConsoleFire
+  name: signal-port-name-fighter-console-fire
+  description: signal-port-description-fighter-console-fire

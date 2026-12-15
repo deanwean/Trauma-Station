@@ -180,6 +180,7 @@
   cost: 10000
   recipeUnlocks:
   - ShuttleConsoleCircuitboard
+  - FighterShuttleConsoleCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard
   - MiniGravityGeneratorCircuitboard

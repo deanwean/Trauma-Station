@@ -4,6 +4,7 @@
 
 using Content.Trauma.Common.Shuttles;
 using Content.Shared.DeviceLinking;
+using Content.Shared.Shuttles.Components;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
 
@@ -17,6 +18,10 @@ public sealed partial class NavScreen
     public event Action<NetEntity?, InertiaDampeningMode>? OnInertiaDampeningModeChanged;
 
     public event Action<string>? OnNetworkPortButtonPressed;
+
+    private string FirstPort => _entManager.HasComponent<FighterShuttleConsoleComponent>(_consoleEntity)
+        ? FighterShuttleConsoleComponent.FirePort
+        : "SignalShuttleConsole1";
 
     private void InitTrauma()
     {
@@ -39,7 +44,7 @@ public sealed partial class NavScreen
         AnchorOn.Group = _buttonGroup;
 
         // Network Port Buttons
-        DeviceButton1.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole1");
+        DeviceButton1.OnPressed += _ => OnPortButtonPressed(FirstPort);
         DeviceButton2.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole2");
         DeviceButton3.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole3");
         DeviceButton4.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole4");
@@ -108,7 +113,7 @@ public sealed partial class NavScreen
         // Map of button names to their corresponding port IDs in the component
         var buttonToPortIdMap = new Dictionary<Button, string>
         {
-            { DeviceButton1, "SignalShuttleConsole1" },
+            { DeviceButton1, FirstPort },
             { DeviceButton2, "SignalShuttleConsole2" },
             { DeviceButton3, "SignalShuttleConsole3" },
             { DeviceButton4, "SignalShuttleConsole4" },

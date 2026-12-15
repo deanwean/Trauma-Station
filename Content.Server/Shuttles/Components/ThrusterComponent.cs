@@ -17,6 +17,12 @@ namespace Content.Server.Shuttles.Components
         public bool Enabled { get; set; } = true;
 
         /// <summary>
+        /// Whether activating this entity toggles the thruster.
+        /// </summary>
+        [DataField]
+        public bool ToggleOnInteract = true;
+
+        /// <summary>
         /// Base power for the <see cref="ApcPowerReceiverComponent"/>, scaled by thruster setting.
         /// </summary>
         [DataField]
