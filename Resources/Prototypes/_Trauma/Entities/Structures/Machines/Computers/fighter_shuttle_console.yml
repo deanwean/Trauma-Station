@@ -16,7 +16,7 @@
   - type: Sprite
     sprite: _Trauma/Structures/Machines/fighter_shuttle_console.rsi
     drawdepth: WallMountedItems
-    snapCardinals: true
+    snapCardinals: false
     layers:
     - state: off
       map: ["computerLayerBody"]

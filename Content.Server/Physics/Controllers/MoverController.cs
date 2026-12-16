@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Movement.Components;
@@ -401,10 +403,20 @@ public sealed partial class MoverController : SharedMoverController
         // Reset inputs for non-piloted shuttles.
         foreach (var (shuttleUid, (shuttle, _)) in _shuttlePilots)
         {
-            if (newPilots.ContainsKey(shuttleUid) || CanPilot(shuttleUid))
+            if (newPilots.ContainsKey(shuttleUid))
                 continue;
 
-            _thruster.DisableLinearThrusters(shuttle);
+            _thruster.SetFighterReverseThrust(shuttle, false);
+            if (!CanPilot(shuttleUid))
+                _thruster.DisableLinearThrusters(shuttle);
+        }
+
+        foreach (var (shuttle, pilots) in newPilots.Values)
+        {
+            var fighterPiloted = pilots.Any(entry => entry.ConsoleXform.Anchored &&
+                HasComp<FighterShuttleConsoleComponent>(entry.Pilot.Console) &&
+                TryComp<ApcPowerReceiverComponent>(entry.Pilot.Console, out var power) && power.Powered);
+            _thruster.SetFighterReverseThrust(shuttle, fighterPiloted);
         }
 
         _shuttlePilots = newPilots;

@@ -5,21 +5,28 @@
 using Content.Trauma.Common.Shuttles;
 using Content.Shared.DeviceLinking;
 using Content.Shared.Shuttles.Components;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client.Shuttles.UI;
 
 public sealed partial class NavScreen
 {
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IGameTiming _fireTiming = default!;
+
+    private TimeSpan _nextFighterFire;
 
     private readonly ButtonGroup _buttonGroup = new();
     public event Action<NetEntity?, InertiaDampeningMode>? OnInertiaDampeningModeChanged;
 
     public event Action<string>? OnNetworkPortButtonPressed;
 
-    private string FirstPort => _entManager.HasComponent<FighterShuttleConsoleComponent>(_consoleEntity)
+    private bool IsFighterConsole => _entManager.HasComponent<FighterShuttleConsoleComponent>(_consoleEntity);
+
+    private string FirstPort => IsFighterConsole
         ? FighterShuttleConsoleComponent.FirePort
         : "SignalShuttleConsole1";
 
@@ -44,7 +51,13 @@ public sealed partial class NavScreen
         AnchorOn.Group = _buttonGroup;
 
         // Network Port Buttons
-        DeviceButton1.OnPressed += _ => OnPortButtonPressed(FirstPort);
+        DeviceButton1.OnPressed += _ =>
+        {
+            if (!IsFighterConsole)
+                OnPortButtonPressed(FirstPort);
+        };
+        DeviceButton1.OnButtonDown += _ => TrySendFighterFire();
+        NavRadar.OnRadarFire += TrySendFighterFire;
         DeviceButton2.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole2");
         DeviceButton3.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole3");
         DeviceButton4.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole4");
@@ -52,6 +65,23 @@ public sealed partial class NavScreen
         // Send off a request to get the current dampening mode.
         _entManager.TryGetNetEntity(_shuttleEntity, out var shuttle);
         OnInertiaDampeningModeChanged?.Invoke(shuttle, InertiaDampeningMode.None);
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        if (VisibleInTree && DeviceButton1.DrawMode == BaseButton.DrawModeEnum.Pressed)
+            TrySendFighterFire();
+    }
+
+    private void TrySendFighterFire()
+    {
+        var now = _fireTiming.CurTime;
+        if (!IsFighterConsole || now < _nextFighterFire)
+            return;
+
+        _nextFighterFire = now + FighterShuttleConsoleComponent.FirePulseInterval;
+        OnPortButtonPressed(FighterShuttleConsoleComponent.FirePort);
     }
 
     private void OnPortButtonPressed(string sourcePort)

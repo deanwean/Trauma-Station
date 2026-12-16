@@ -297,13 +297,17 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.Console == null)
+            if (comp.Console is not { } console)
                 continue;
 
-            if (!_blocker.CanInteract(uid, comp.Console))
+            if (!_blocker.CanInteract(uid, console))
             {
                 toRemove.Add((uid, comp));
+                continue;
             }
+
+            if (comp.FighterFireHeld && !TryFireFighterConsole(console, uid))
+                comp.FighterFireHeld = false;
         }
 
         foreach (var (uid, comp) in toRemove)
@@ -338,6 +342,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         _alertsSystem.ShowAlert(entity, pilotComponent.PilotingAlert);
 
         pilotComponent.Console = uid;
+        pilotComponent.FighterFireHeld = false;
         ActionBlockerSystem.UpdateCanMove(entity);
         pilotComponent.Position = Transform(entity).Coordinates;
         Dirty(entity, pilotComponent);

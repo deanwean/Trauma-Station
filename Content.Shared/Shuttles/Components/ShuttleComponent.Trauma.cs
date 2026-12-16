@@ -7,6 +7,9 @@ public sealed partial class ShuttleComponent
     [DataField]
     public InertiaDampeningMode Mode;
 
+    /// <summary>Whether a fighter helm is currently granting reverse thrust to this grid.</summary>
+    public bool FighterReverseThrustEnabled;
+
     /// <summary>Carries the full mobile docking formation when this ship initiates FTL.</summary>
     [DataField]
     public bool DockedFTLCarrier;

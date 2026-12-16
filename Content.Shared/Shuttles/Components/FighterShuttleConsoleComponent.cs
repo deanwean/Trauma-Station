@@ -11,4 +11,7 @@ namespace Content.Shared.Shuttles.Components;
 public sealed partial class FighterShuttleConsoleComponent : Component
 {
     public const string FirePort = "SignalFighterConsoleFire";
+    public static readonly TimeSpan FirePulseInterval = TimeSpan.FromSeconds(0.1);
+
+    public TimeSpan NextFirePulse;
 }

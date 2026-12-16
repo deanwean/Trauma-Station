@@ -65,10 +65,9 @@ public sealed partial class SpaceArtillerySystem : EntitySystem
     {
         if (!TryComp<BatterySelfRechargerComponent>(uid, out var batteryCharger))
             return;
-        batteryCharger.AutoRechargeRate = args.Powered
-            ? component.PowerChargeRate
-            : -component.PowerUsePassive;
+        batteryCharger.AutoRechargeRate = args.Powered ? component.PowerChargeRate : 0;
         Dirty(uid, batteryCharger);
+        _battery.RefreshChargeRate(uid);
     }
 
 

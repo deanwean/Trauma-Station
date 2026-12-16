@@ -10,19 +10,22 @@ using Content.Shared.Shuttles.Components;
 using Content.Trauma.Common.Shuttles.Events;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Shuttles.Systems;
 
 public sealed partial class ShuttleConsoleSystem
 {
     [Dependency] private DeviceLinkSystem _deviceLink = default!;
+    [Dependency] private IGameTiming _fighterFireTiming = default!;
 
     private void InitializeNf()
     {
         SubscribeLocalEvent<ShuttleConsoleComponent, ComponentStartup>(OnConsoleStartup);
 
         CommandBinds.Builder
-            .Bind(ContentKeyFunctions.ShuttleFire, InputCmdHandler.FromDelegate(OnFighterFirePressed))
+            .Bind(ContentKeyFunctions.ShuttleFire,
+                InputCmdHandler.FromDelegate(OnFighterFirePressed, OnFighterFireReleased))
             .Register<ShuttleConsoleSystem>();
 
         Subs.BuiEvents<ShuttleConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
@@ -57,21 +60,35 @@ public sealed partial class ShuttleConsoleSystem
             _pilotQuery.TryComp(pilot, out var pilotComponent) &&
             pilotComponent.Console is { } console)
         {
-            TryFireFighterConsole(console, pilot);
+            pilotComponent.FighterFireHeld = TryFireFighterConsole(console, pilot);
         }
     }
 
-    private void TryFireFighterConsole(EntityUid console, EntityUid pilot)
+    private void OnFighterFireReleased(ICommonSession? session)
     {
-        if (!HasComp<FighterShuttleConsoleComponent>(console) ||
+        if (session?.AttachedEntity is { } pilot && _pilotQuery.TryComp(pilot, out var component))
+            component.FighterFireHeld = false;
+    }
+
+    private bool TryFireFighterConsole(EntityUid console, EntityUid pilot)
+    {
+        if (!TryComp<FighterShuttleConsoleComponent>(console, out var fighter) ||
             !_pilotQuery.TryComp(pilot, out var pilotComponent) ||
             pilotComponent.Console != console ||
+            !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot) ||
             !Transform(console).Anchored ||
             !this.IsPowered(console, EntityManager) ||
             !_blocker.CanInteract(pilot, console))
-            return;
+            return false;
 
-        _deviceLink.InvokePort(console, FighterShuttleConsoleComponent.FirePort);
+        var now = _fighterFireTiming.CurTime;
+        if (now >= fighter.NextFirePulse)
+        {
+            fighter.NextFirePulse = now + FighterShuttleConsoleComponent.FirePulseInterval;
+            _deviceLink.InvokePort(console, FighterShuttleConsoleComponent.FirePort);
+        }
+
+        return true;
     }
 
     private void OnConsoleStartup(EntityUid uid, ShuttleConsoleComponent component, ComponentStartup args)

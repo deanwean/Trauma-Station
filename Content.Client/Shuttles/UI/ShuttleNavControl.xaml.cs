@@ -64,6 +64,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     /// Raised if the user left-clicks on the radar control with the relevant entitycoordinates.
     /// </summary>
     public Action<EntityCoordinates>? OnRadarClick;
+    public event Action? OnRadarFire;
 
     private List<Entity<MapGridComponent>> _grids = new();
 
@@ -180,7 +181,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
     private void TryFireAtPosition(Vector2 relativePosition)
     {
-        if (_coordinates == null || _rotation == null || OnRadarClick == null)
+        if (_coordinates == null || _rotation == null)
+            return;
+
+        OnRadarFire?.Invoke();
+        if (OnRadarClick == null)
             return;
 
         var a = InverseScalePosition(relativePosition);

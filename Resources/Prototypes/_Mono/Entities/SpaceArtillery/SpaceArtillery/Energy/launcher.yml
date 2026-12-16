@@ -29,6 +29,7 @@
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon2.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: BatterySelfRecharger
   - type: SpaceArtillery
     powerChargeRate: 200
     powerUsePassive: 2000
@@ -91,8 +92,7 @@
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon2.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
-  #- type: BatterySelfRecharger
-  #  autoRechargeRate: 350
+  - type: BatterySelfRecharger
   - type: SpaceArtillery
     powerChargeRate: 100
     powerUsePassive: 500
@@ -161,6 +161,7 @@
       path: /Audio/_Mono/Weapons/Guns/Gunshots/laserfire.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: BatterySelfRecharger
   - type: SpaceArtillery
     powerChargeRate: 2000
     powerUsePassive: 20000

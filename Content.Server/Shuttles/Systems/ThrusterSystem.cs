@@ -364,16 +364,57 @@ public sealed partial class ThrusterSystem : EntitySystem
     {
         shuttle.ForwardThrusterCount[forward]++;
         RegisterThrustDirection(uid, component, shuttle, forward, component.Thrust);
-        if (component.ReverseThrustMultiplier > 0f)
-            RegisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * component.ReverseThrustMultiplier);
+        var reverse = GetReverseThrustMultiplier(component, shuttle.FighterReverseThrustEnabled);
+        if (reverse > 0f)
+            RegisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * reverse);
     }
 
     private void UnregisterLinearThruster(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int forward)
     {
         shuttle.ForwardThrusterCount[forward]--;
         UnregisterThrustDirection(uid, component, shuttle, forward, component.Thrust);
-        if (component.ReverseThrustMultiplier > 0f)
-            UnregisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * component.ReverseThrustMultiplier);
+        var reverse = GetReverseThrustMultiplier(component, shuttle.FighterReverseThrustEnabled);
+        if (reverse > 0f)
+            UnregisterThrustDirection(uid, component, shuttle, (forward + 2) % 4, component.Thrust * reverse);
+    }
+
+    private static float GetReverseThrustMultiplier(ThrusterComponent thruster, bool fighterPiloted)
+    {
+        const float fighterReverseMultiplier = 0.5f;
+        return fighterPiloted ? Math.Max(thruster.ReverseThrustMultiplier, fighterReverseMultiplier) : thruster.ReverseThrustMultiplier;
+    }
+
+    public void SetFighterReverseThrust(ShuttleComponent shuttle, bool enabled)
+    {
+        if (shuttle.FighterReverseThrustEnabled == enabled)
+            return;
+
+        var thrusters = new HashSet<EntityUid>();
+        foreach (var direction in shuttle.LinearThrusters)
+            thrusters.UnionWith(direction);
+
+        foreach (var uid in thrusters)
+        {
+            if (!_thrusterQuery.TryComp(uid, out var thruster) || !TryComp(uid, out TransformComponent? xform))
+                continue;
+
+            var before = GetReverseThrustMultiplier(thruster, shuttle.FighterReverseThrustEnabled);
+            var after = GetReverseThrustMultiplier(thruster, enabled);
+            if (before == after)
+                continue;
+
+            var forward = (int) xform.LocalRotation.GetCardinalDir() / 2;
+            var reverseDirection = (forward + 2) % 4;
+            if (before <= 0f)
+                RegisterThrustDirection(uid, thruster, shuttle, reverseDirection, thruster.Thrust * after);
+            else if (after <= 0f)
+                UnregisterThrustDirection(uid, thruster, shuttle, reverseDirection, thruster.Thrust * before);
+            else
+                shuttle.LinearThrust[reverseDirection] += thruster.Thrust * (after - before);
+        }
+
+        shuttle.FighterReverseThrustEnabled = enabled;
+        RefreshCenter(shuttle);
     }
 
     private void RegisterThrustDirection(EntityUid uid, ThrusterComponent component, ShuttleComponent shuttle, int index, float thrust)
@@ -409,7 +450,9 @@ public sealed partial class ThrusterSystem : EntitySystem
                     continue;
 
                 var forward = (int)xform.LocalRotation.GetCardinalDir() / 2;
-                var thrust = index == forward ? thruster.Thrust : thruster.Thrust * thruster.ReverseThrustMultiplier;
+                var thrust = index == forward
+                    ? thruster.Thrust
+                    : thruster.Thrust * GetReverseThrustMultiplier(thruster, shuttle.FighterReverseThrustEnabled);
                 weightedCenter += xform.LocalPosition * thrust;
             }
 
